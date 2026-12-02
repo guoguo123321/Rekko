@@ -1,0 +1,74 @@
+
+{% comment %}
+  Custom Liquid section with Data backed width options and separate mobile padding.
+  @example Select Custom width to center the Liquid output within a CSS length.
+{% endcomment %}
+{% liquid
+  assign section_width = section.settings.section_width | default: 'page-width'
+  if section_width == 'custom'
+    assign section_width = 'full-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<div
+  class="custom-liquid-section__inner section section--{{ section_width }} spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --custom-liquid-section-padding-top-mobile: {{ section.settings.padding_top_mobile | default: 0 }}px; --custom-liquid-section-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile | default: 30 }}px;"
+>
+  {% if section.settings.section_width == 'custom' %}
+    <div class="custom-liquid-section__content" style="--custom-liquid-section-width: {{ section.settings.custom_width | default: '1600px' | escape }};">
+      {{ section.settings.custom_liquid }}
+    </div>
+  {% else %}
+    {{ section.settings.custom_liquid }}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.custom_liquid",
+  "class": "custom-liquid-section",
+  "settings": [
+    {
+      "type": "liquid",
+      "id": "custom_liquid",
+      "label": "t:settings.custom_liquid",
+      "info": "t:info.custom_liquid"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.width",
+      "options": [
+        {"value":"full-width","label":"t:options.full"},
+        {"value":"page-width","label":"t:joyo_image_swiper.container"},
+        {"value":"custom","label":"t:joyo_image_swiper.custom"}
+      ],
+      "default": "page-width"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.section_width == 'custom' }}"},
+    {"type":"header","content":"t:content.padding"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:names.custom_liquid",
+      "category": "t:categories.layout"
+    }
+  ]
+}
+{% endschema %}

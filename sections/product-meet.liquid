@@ -1,0 +1,464 @@
+<script src="{{ 'joyo-section-reveal.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign radius = section.settings.border_radius | split: ';' | first | strip | default: '16px'
+  assign radius_units = radius | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.'
+  if radius_units == blank
+    assign radius = radius | append: 'px'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<joyo-section-reveal data-reveal-type="product_meet" class="product-meet__section product-meet__section--{{ section.settings.layout }} section section--full-width spacing-style{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --product-meet-radius: {{ radius | escape }}; --product-meet-top-mobile: {{ section.settings.padding_top_mobile }}px; --product-meet-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px; {% if section.settings.layout == 'custom' %}--product-meet-content-width: {{ section.settings.custom_width | default: '1600px' | escape }};{% endif %}">
+  <div class="product-meet__inner">
+    <div class="product-meet__header">
+      {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+    </div>
+    <div class="product-meet__grid">{% content_for 'blocks' %}</div>
+  </div>
+</joyo-section-reveal>
+{% stylesheet %}
+  .product-meet__section.spacing-style {
+    --product-meet-content-width: var(--page-content-width, 1300px);
+    --product-meet-gap: clamp(10px, 1.470588vw, 20px);
+    padding-inline: clamp(8px, 2.4vw, 36px);
+  }
+  .product-meet__section--full.spacing-style { --product-meet-content-width: 100%; padding-inline: 0; }
+  .product-meet__inner { width: 100%; max-width: var(--product-meet-content-width); margin-inline: auto; }
+  .product-meet__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--product-meet-gap); }
+  .product-meet__item { position: relative; min-width: 0; grid-column: span var(--product-meet-column-span, 1); aspect-ratio: 1; overflow: hidden; isolation: isolate; border-radius: var(--product-meet-radius); background: #282828; }
+  .product-meet__item:nth-child(6n + 1), .product-meet__item:nth-child(6n + 5) { grid-column: span var(--product-meet-column-span, 2); aspect-ratio: auto; }
+  .product-meet__item-content {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; height: 100%;
+    padding: calc(clamp(16px, 1.5vw, 24px) + var(--padding-block-start)) 
+    calc(clamp(16px, 1.5vw, 24px) + var(--padding-inline-end))
+    calc(clamp(15px, 1.838235vw, 25px) + var(--padding-block-end)) 
+    calc(clamp(10px, 1.470588vw, 20px) + var(--padding-inline-start));
+  }
+  .product-meet__item::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 10%) 35%, rgb(0 0 0 / 65%) 100%); pointer-events: none; }
+  .product-meet__image { position: absolute; inset: 0; z-index: -2; padding: var(--product-meet-padding-top) var(--product-meet-padding-right) var(--product-meet-padding-bottom) var(--product-meet-padding-left); }
+  .product-meet__media { width: var(--product-meet-image-width); max-width: 100%; height: 100%; }
+  .product-meet__media > img, .product-meet__media > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (768px <= width < 1024px) { .product-meet__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .product-meet__item:nth-child(6n + 1), .product-meet__item:nth-child(6n + 5) { aspect-ratio: 2; } }
+  @media (width < 768px) {
+    .product-meet__section.spacing-style { padding-top: var(--product-meet-top-mobile); padding-bottom: var(--product-meet-bottom-mobile); }
+    .product-meet__grid { grid-template-columns: minmax(0, 1fr); }
+    .product-meet__item, .product-meet__item:nth-child(6n + 1), .product-meet__item:nth-child(6n + 5) { grid-column: auto; aspect-ratio: 1.5; }
+    .product-meet__item-content { padding: calc(16px + var(--product-meet-item-top-mobile)) calc(16px + var(--product-meet-item-right-mobile)) calc(16px + var(--product-meet-item-bottom-mobile)) calc(16px + var(--product-meet-item-left-mobile)); }
+    .product-meet__image { padding: var(--product-meet-padding-top-mobile) var(--product-meet-padding-right-mobile) var(--product-meet-padding-bottom-mobile) var(--product-meet-padding-left-mobile); }
+  }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Product Meet",
+  "class": "product-meet",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_product-meet-item"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "default": "container",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:joyo_image_swiper.content_width",
+      "default": "1600px",
+      "visible_if": "{{ section.settings.layout == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "text",
+      "id": "border_radius",
+      "label": "Border Radius",
+      "default": "16px",
+      "info": "Examples: 16, 16px, clamp(8px, 1.2vw, 16px)."
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Meet",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "horizontal_alignment_flex_direction_column": "center",
+            "gap": 16,
+            "width": "fill",
+            "padding-block-end": 50,
+            "padding_bottom_mobile": 30
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Meet Rekko Motion</h2>",
+                "type_preset": "h2",
+                "width": "100%",
+                "alignment": "center"
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>A camera robot built to capture and create your favorite moments.</p>",
+                "type_preset": "rte",
+                "width": "100%",
+                "max_width": "custom",
+                "max_width_custom": "900px",
+                "alignment": "center"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "description"
+          ]
+        },
+        "item_1": {
+          "type": "_product-meet-item",
+          "settings": {},
+          "blocks": {
+            "image": {
+              "type": "_product-meet-image",
+              "settings": {
+                "media_type": "image",
+                "width": "100%",
+                "alignment": "center",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Auto-Follow & Film</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.3",
+                "text_color": "#ffffff"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "text"
+          ]
+        },
+        "item_2": {
+          "type": "_product-meet-item",
+          "settings": {},
+          "blocks": {
+            "image": {
+              "type": "_product-meet-image",
+              "settings": {
+                "media_type": "image",
+                "width": "100%",
+                "alignment": "center",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Obstacle Avoidance</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.3",
+                "text_color": "#ffffff"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "text"
+          ]
+        },
+        "item_3": {
+          "type": "_product-meet-item",
+          "settings": {},
+          "blocks": {
+            "image": {
+              "type": "_product-meet-image",
+              "settings": {
+                "media_type": "image",
+                "width": "100%",
+                "alignment": "center",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>17.9 mph (28.8 kph) Max</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.3",
+                "text_color": "#ffffff"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "text"
+          ]
+        },
+        "item_4": {
+          "type": "_product-meet-item",
+          "settings": {},
+          "blocks": {
+            "image": {
+              "type": "_product-meet-image",
+              "settings": {
+                "media_type": "image",
+                "width": "100%",
+                "alignment": "center",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Auto-Editing</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.3",
+                "text_color": "#ffffff"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "text"
+          ]
+        },
+        "item_5": {
+          "type": "_product-meet-item",
+          "settings": {},
+          "blocks": {
+            "image": {
+              "type": "_product-meet-image",
+              "settings": {
+                "media_type": "image",
+                "width": "100%",
+                "alignment": "center",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Self-Recovery System</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.3",
+                "text_color": "#ffffff"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "text"
+          ]
+        },
+        "item_6": {
+          "type": "_product-meet-item",
+          "settings": {},
+          "blocks": {
+            "image": {
+              "type": "_product-meet-image",
+              "settings": {
+                "media_type": "image",
+                "width": "100%",
+                "alignment": "center",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Max Jump Height</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.3",
+                "text_color": "#ffffff"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "text"
+          ]
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4",
+        "item_5",
+        "item_6"
+      ]
+    }
+  ]
+}
+{% endschema %}

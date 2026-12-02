@@ -1,0 +1,42 @@
+{%- doc -%}
+  Renders a third-level drawer link and an inline product preview for collection links in the category menu.
+  @param {object} link - The third-level navigation link.
+  @param {string} item_id - Stable menu item ID.
+  @param {string} preview_group - Group name for collection previews in the current submenu.
+  @param {boolean} render_link_image - Whether to render the navigation image.
+  @param {object} settings - Header menu block settings.
+  @example
+  {% render 'header-drawer-grandchild', link: grandchildlink, item_id: item_id, preview_group: preview_group, render_link_image: false, settings: block.settings %}
+{%- enddoc -%}
+
+{% liquid
+  assign preview_collection = false
+  if settings.menu_style == 'category_products' and link.type == 'collection_link' and link.object != blank
+    assign preview_collection = true
+  endif
+%}
+
+<a
+  id="{{ item_id | escape }}"
+  href="{{ link.url }}"
+  class="menu-drawer__menu-item menu-drawer__menu-item--child{% if link.current %} menu-drawer__menu-item--active{% endif %}{% if preview_collection %} menu-drawer__collection-link{% endif %}"
+  {% if link.current %}aria-current="page"{% endif %}
+>
+  {% if render_link_image %}
+    {% render 'link-featured-image', link: link, class: 'menu-drawer__link-image', sizes: 'auto, 400px' %}
+  {% endif %}
+  <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
+</a>
+
+{% if preview_collection %}
+  {% assign row_id = item_id | append: '-products' %}
+  <details class="menu-drawer__collection-preview menu-drawer__disclosure" name="{{ preview_group | escape }}">
+    <summary class="menu-drawer__menu-item menu-drawer__menu-item--child{% if link.current %} menu-drawer__menu-item--active{% endif %}">
+      <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
+      <span class="svg-wrapper icon-animated" aria-hidden="true">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+    </summary>
+    <div class="menu-drawer__disclosure-content">
+      {% render 'header-category-row', link: link, row_id: row_id, image_border_radius: settings.image_border_radius, show_empty_message: true %}
+    </div>
+  </details>
+{% endif %}

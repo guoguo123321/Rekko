@@ -1,0 +1,448 @@
+{% doc %}
+  Review Item with Video, Image or Text content and editable footer blocks.
+  @example Rendered through Customer reviews; tall Items span two grid rows.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image | default: block.settings.video.preview_image
+  assign column_span = block.settings.column_span | default: '1' | plus: 0 | floor | at_least: 1 | at_most: 6
+  assign columns_desktop = section.settings.columns_desktop | default: 4 | plus: 0
+  assign columns_tablet = section.settings.columns_tablet | default: 2 | plus: 0
+  assign columns_mobile = section.settings.columns_mobile | default: '1' | plus: 0
+  assign row_span = 1
+  if block.settings.media_type == 'text'
+    assign row_span = block.settings.row_span | default: '1' | plus: 0 | floor | at_least: 1 | at_most: 12
+  elsif block.settings.tall
+    assign row_span = 2
+  endif
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  assign video_id = 'CustomerReviewVideo-' | append: section.id | append: '-' | append: block.id
+%}
+<article class="customer-reviews__item customer-reviews__item--{{ block.settings.media_type }}" style="--customer-reviews-row-span: {{ row_span }}; --customer-reviews-span: {{ column_span | at_most: columns_desktop }}; --customer-reviews-span-tablet: {{ column_span | at_most: columns_tablet }}; --customer-reviews-span-mobile: {{ column_span | at_most: columns_mobile }}; --customer-reviews-card-background: {{ block.settings.card_background }};" {{ block.shopify_attributes }}>
+  {% if block.settings.media_type == 'text' %}
+    <div class="customer-reviews__quote" style="--customer-reviews-quote-align: {{ block.settings.alignment | default: 'left' | replace: 'left', 'flex-start' | replace: 'right', 'flex-end' }}; --text-align: {{ block.settings.alignment | default: 'left' | replace: 'left', 'start' | replace: 'right', 'end' }};">{% render 'text', block: block %}</div>
+  {% elsif block.settings.media_type == 'video' and block.settings.video != blank %}
+    <script src="{{ 'media.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    {% render 'deferred-media-video-styles' %}
+    <deferred-media class="customer-reviews__media">
+      <button class="customer-reviews__poster deferred-media__poster-button button-unstyled" ref="deferredMediaPlayButton" on:click="/showDeferredMedia" type="button" aria-label="{{ 'accessibility.play_video' | t | escape }}">
+        {% if image != blank %}{{ image | image_url: width: 1200 | image_tag: widths: '320, 480, 640, 960, 1200', sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 50vw, 100vw', loading: loading, class: 'customer-reviews__image' }}{% endif %}
+        <span class="customer-reviews__play">
+          <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false"><circle cx="23" cy="23" r="22.233333" fill="#000" fill-opacity="0.5" stroke="currentColor" stroke-width="1.533333"/><path d="M17.5864 13.9637V32.0056L33.2131 22.9846Z" fill="currentColor"/></svg>
+        </span>
+      </button>
+      <template>{{ block.settings.video | video_tag: id: video_id, autoplay: true, controls: true, playsinline: true, preload: 'none', class: 'customer-reviews__video' }}</template>
+    </deferred-media>
+    <noscript>{{ block.settings.video | video_tag: controls: true, playsinline: true, preload: 'none', class: 'customer-reviews__video-fallback' }}</noscript>
+  {% elsif image != blank %}
+    {{ image | image_url: width: 1200 | image_tag: widths: '320, 480, 640, 960, 1200', sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 50vw, 100vw', loading: loading, class: 'customer-reviews__image' }}
+  {% else %}
+    {{ 'lifestyle-1' | placeholder_svg_tag: 'customer-reviews__image' }}
+  {% endif %}
+  <div class="customer-reviews__footer">{% content_for 'blocks' %}</div>
+</article>
+{% schema %}
+{
+  "name": "t:joyo_customer_reviews.item",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "_customer-review-icon"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "t:joyo_hero_swiper.media_type",
+      "default": "image",
+      "options": [
+        {
+          "value": "video",
+          "label": "t:settings.video"
+        },
+        {
+          "value": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "value": "text",
+          "label": "t:names.text"
+        }
+      ]
+    },
+    {"type":"text","id":"column_span","label":"t:joyo_customer_reviews.column_span","default":"1","info":"t:joyo_customer_reviews.column_span_info"},
+    {"type":"checkbox","id":"tall","label":"t:joyo_customer_reviews.tall","default":false,"visible_if":"{{ block.settings.media_type != 'text' }}"},
+    {"type":"text","id":"row_span","label":"t:joyo_customer_reviews.row_span","default":"1","info":"t:joyo_customer_reviews.row_span_info","visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"video","id":"video","label":"t:settings.video","visible_if":"{{ block.settings.media_type == 'video' }}"},
+    {"type":"image_picker","id":"image","label":"t:joyo_hero_swiper.cover","visible_if":"{{ block.settings.media_type != 'text' }}"},
+    {"type":"color","id":"card_background","label":"t:settings.background_color","default":"#fafafa"},
+    {"type":"html","id":"text","label":"t:settings.joyo_html","visible_if":"{{ block.settings.media_type == 'text' }}","default":"<p>Music brings us together.</p>"},
+    {
+      "type": "header",
+      "content": "t:content.layout",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:settings.width",
+      "options": [
+        {
+          "value": "fit-content",
+          "label": "t:options.fit"
+        },
+        {
+          "value": "100%",
+          "label": "t:options.fill"
+        }
+      ],
+      "default": "fit-content",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "t:settings.max_width",
+      "options": [
+        {
+          "value": "narrow",
+          "label": "t:options.narrow"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "none",
+          "label": "t:options.none"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {"type":"text","id":"max_width_custom","label":"t:settings.custom_width","default":"600px","info":"t:info.joyo_custom_max_width","visible_if":"{{ block.settings.media_type == 'text' and block.settings.max_width == 'custom' }}"},
+    {"type":"text_alignment","id":"alignment","label":"t:settings.alignment","default":"left","visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {
+      "type": "header",
+      "content": "t:content.typography",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:settings.preset",
+      "options": [
+        {
+          "value": "rte",
+          "label": "t:options.default"
+        },
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "custom",
+      "info": "t:info.edit_presets_in_theme_settings",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "t:settings.font",
+      "options": [
+        {
+          "value": "var(--font-body--family)",
+          "label": "t:options.body"
+        },
+        {
+          "value": "var(--font-subheading--family)",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "var(--font-heading--family)",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "var(--font-accent--family)",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "var(--font-body--family)",
+      "visible_if": "{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "t:settings.size",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.default"
+        },
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        },
+        {
+          "value": "3.5rem",
+          "label": "56px"
+        },
+        {
+          "value": "4.5rem",
+          "label": "72px"
+        },
+        {
+          "value": "5.5rem",
+          "label": "88px"
+        },
+        {
+          "value": "7.5rem",
+          "label": "120px"
+        },
+        {
+          "value": "9.5rem",
+          "label": "152px"
+        },
+        {
+          "value": "11.5rem",
+          "label": "184px"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "custom",
+      "visible_if": "{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' }}"
+    },
+    {"type":"text","id":"font_size_custom","label":"t:settings.joyo_custom_font_size","default":"var(--font-24)","info":"t:info.joyo_custom_font_size_info","visible_if":"{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' and block.settings.font_size == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "line_height",
+      "label": "t:settings.line_height",
+      "options": [
+        {
+          "value": "tight",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "loose",
+          "label": "t:options.loose"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' }}"
+    },
+    {"type":"text","id":"line_height_custom","label":"t:settings.joyo_custom_line_height","default":"1.5","info":"t:info.joyo_custom_line_height_info","visible_if":"{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' and block.settings.line_height == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "letter_spacing",
+      "label": "t:settings.letter_spacing",
+      "options": [
+        {
+          "value": "tight",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "loose",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "wrap",
+      "label": "t:settings.wrap",
+      "options": [
+        {
+          "value": "pretty",
+          "label": "t:options.pretty"
+        },
+        {
+          "value": "balance",
+          "label": "t:options.balance"
+        },
+        {
+          "value": "nowrap",
+          "label": "t:options.none"
+        }
+      ],
+      "visible_if": "{{ block.settings.media_type == 'text' and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {"type":"color","id":"text_color","label":"t:settings.text_color","visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"checkbox","id":"background","label":"t:settings.background","default":false,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color","alpha":true,"default":"#00000026","visible_if":"{{ block.settings.media_type == 'text' and block.settings.background }}"},
+    {"type":"range","id":"corner_radius","label":"t:settings.corner_radius","default":0,"min":0,"max":50,"step":1,"visible_if":"{{ block.settings.media_type == 'text' and block.settings.background }}"},
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile",
+      "visible_if": "{{ block.settings.media_type == 'text' }}"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0,"visible_if":"{{ block.settings.media_type == 'text' }}"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_customer_reviews.item",
+      "blocks": {
+        "heading": {
+          "type": "_heading",
+          "settings": {
+            "text": "<h3>Weilynn T.</h3>",
+            "type_preset": "custom",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-20)",
+            "line_height": "custom",
+            "line_height_custom": "1.2",
+            "text_color": "#ffffff"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>JOYO musician</p>",
+            "type_preset": "custom",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-14)",
+            "line_height": "custom",
+            "line_height_custom": "1.5",
+            "text_color": "#ffffff"
+          }
+        },
+        "icon": {
+          "type": "_customer-review-icon"
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "icon"
+      ]
+    }
+  ]
+}
+{% endschema %}

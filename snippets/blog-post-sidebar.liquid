@@ -1,0 +1,110 @@
+{% doc %}
+  Article sidebar: automatic H2 navigation, sharing, recent posts and products from the article's custom.hot_products metafield.
+  @param {object} article - Current article.
+  @param {object} blog - Current blog.
+  @param {object} section - Owning article section and its settings.
+  @example
+  {% render 'blog-post-sidebar', article: article, blog: blog, section: section %}
+{% enddoc %}
+<div class="blog-post__sidebar-shell">
+  <button class="blog-post__sidebar-toggle" type="button" data-sidebar-toggle aria-label="{{ 'blog_post_sidebar.open' | t }}" aria-controls="BlogSidebar-{{ section.id }}" aria-expanded="false" aria-haspopup="dialog" hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M9 3v18" stroke="currentColor" stroke-width="1.5"/></svg>
+  </button>
+  <dialog class="blog-post__sidebar-dialog" id="BlogSidebar-{{ section.id }}" aria-labelledby="BlogSidebarTitle-{{ section.id }}">
+    <div class="blog-post__sidebar-dialog-header">
+      <h2 id="BlogSidebarTitle-{{ section.id }}">{{ 'blog_post_sidebar.title' | t }}</h2>
+      <button class="blog-post__sidebar-close" type="button" data-sidebar-close aria-label="{{ 'actions.close' | t }}" autofocus>{{ 'icon-close.svg' | inline_asset_content }}</button>
+    </div>
+  </dialog>
+<aside class="blog-post__sidebar">
+  {% if section.settings.show_toc %}
+    <nav class="blog-post__toc" aria-labelledby="BlogTocTitle-{{ section.id }}" hidden>
+      <h2 class="blog-post__sidebar-heading" id="BlogTocTitle-{{ section.id }}">{{ 'blog_post_sidebar.toc' | t }}</h2>
+      <ul class="blog-post__toc-list" data-blog-toc></ul>
+    </nav>
+  {% endif %}
+  {% if section.settings.show_share %}
+    {% liquid
+      assign share_url = request.origin | append: article.url | url_encode
+      assign share_title = article.title | url_encode
+    %}
+    <div class="blog-post__share">
+      <h2 class="blog-post__share-heading">{{ 'blog_post_sidebar.share' | t }}</h2>
+      <div class="blog-post__share-links">
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">{% render 'joyo-social-icon', platform: 'facebook' %}</a>
+        {% if section.settings.youtube_url != blank %}
+          <a href="{{ section.settings.youtube_url | escape }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">{% render 'joyo-social-icon', platform: 'youtube' %}</a>
+        {% else %}
+          <span class="blog-post__share-icon" role="img" aria-label="YouTube">{% render 'joyo-social-icon', platform: 'youtube' %}</span>
+        {% endif %}
+        <a href="https://pinterest.com/pin/create/button/?url={{ share_url }}&amp;description={{ share_title }}" target="_blank" rel="noopener noreferrer" aria-label="Pinterest">{% render 'joyo-social-icon', platform: 'pinterest' %}</a>
+        <a href="https://twitter.com/intent/tweet?url={{ share_url }}&amp;text={{ share_title }}" target="_blank" rel="noopener noreferrer" aria-label="X">{% render 'joyo-social-icon', platform: 'twitter' %}</a>
+        {% if section.settings.tiktok_url != blank %}
+          <a href="{{ section.settings.tiktok_url | escape }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok">{% render 'joyo-social-icon', platform: 'tiktok' %}</a>
+        {% else %}
+          <span class="blog-post__share-icon" role="img" aria-label="TikTok">{% render 'joyo-social-icon', platform: 'tiktok' %}</span>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+  {% assign sidebar_blog = section.settings.sidebar_blog | default: blog %}
+  {% if section.settings.show_latest and sidebar_blog.articles_count > 0 %}
+    {% capture latest_articles %}
+      {% assign latest_count = 0 %}
+      {% for latest in sidebar_blog.articles limit: 4 %}
+        {% unless latest.id == article.id %}
+          <a class="blog-post__resource" href="{{ latest.url }}">
+            {% if latest.image %}{{ latest.image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '64,128,160', sizes: '64px', class: 'blog-post__thumbnail' }}{% endif %}
+            <span class="blog-post__resource-title">{{ latest.title | escape }}</span>
+          </a>
+          {% assign latest_count = latest_count | plus: 1 %}
+          {% if latest_count == 3 %}{% break %}{% endif %}
+        {% endunless %}
+      {% endfor %}
+    {% endcapture %}
+    {% if latest_count > 0 %}
+      <div class="blog-post__latest">
+        <h2 class="blog-post__sidebar-heading">{{ 'blog_post_sidebar.latest' | t }}</h2>
+        <div class="blog-post__resources">{{ latest_articles }}</div>
+      </div>
+    {% endif %}
+  {% endif %}
+  {% assign hot_products = article.metafields.custom.hot_products.value %}
+  {% if hot_products != blank %}
+    {% render 'add-to-cart-button-styles' %}
+    {% render 'fly-to-cart-styles' %}
+    <div class="blog-post__products">
+      <h2 class="blog-post__sidebar-heading">{{ 'blog_post_sidebar.products' | t }}</h2>
+      <div class="blog-post__resources">
+        {% for product in hot_products %}
+          <div class="blog-post__resource">
+            <a class="blog-post__product-link" href="{{ product.url }}">
+              {% if product.featured_image %}{{ product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '64,128,160', sizes: '(min-width: 1200px) 64px, (min-width: 750px) 48px, 64px', class: 'blog-post__thumbnail' }}{% endif %}
+              <span><span class="blog-post__resource-title">{{ product.title | escape }}</span><span class="blog-post__price">{{ product.price | money }} {% if product.compare_at_price > product.price %}<s>{{ product.compare_at_price | money }}</s>{% endif %}</span></span>
+            </a>
+            {% liquid
+              assign variant = product.selected_or_first_available_variant
+              assign quantity = variant.quantity_rule.min | default: 1
+              assign form_id = 'BlogProduct-' | append: section.id | append: '-' | append: product.id
+              assign add_label = 'blog_post_sidebar.add' | t
+              assign can_add = variant.available
+              if product.requires_selling_plan
+                assign can_add = false
+              endif
+            %}
+            <product-form-component class="blog-post__product-form" id="{{ form_id }}-Component" data-section-id="{{ section.id }}" data-product-id="{{ product.id }}" data-quantity-default="{{ quantity }}" on:submit="/handleSubmit">
+              <div class="visually-hidden" ref="liveRegion" aria-live="polite" role="status" aria-atomic="true"></div>
+              {% form 'product', product, id: form_id, data-type: 'add-to-cart-form' %}
+                <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+                <input type="hidden" name="quantity" value="{{ quantity }}">
+                {% render 'add-to-cart-button', add_to_cart_text: add_label, class: 'blog-post__product-button add-to-cart-button', can_add_to_cart: can_add, show_icon: false, product: product %}
+                <span class="blog-post__product-error hidden" ref="addToCartTextError"></span>
+              {% endform %}
+            </product-form-component>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</aside>
+</div>

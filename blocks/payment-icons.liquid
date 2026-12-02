@@ -1,0 +1,152 @@
+
+{% doc %}
+  Displays Shopify payment icons in merchant-defined order. A blank payment_types
+  setting falls back to the shop's enabled payment methods.
+{% enddoc %}
+
+{%- liquid
+  assign block_settings = block.settings
+  assign payment_types = shop.enabled_payment_types
+  if block_settings.payment_types != blank
+    assign payment_types = block_settings.payment_types | downcase | replace: '，', ',' | split: ',' | uniq
+  endif
+-%}
+
+<div
+  class="
+    payment-icons
+    spacing-style
+  "
+  style="
+    {% render 'spacing-padding', settings: block_settings %}
+    --icon-gap: {{ block_settings.gap }}px;
+    --alignment: {{ block_settings.horizontal_alignment }};
+  "
+  {{ block.shopify_attributes }}
+>
+  <span class="visually-hidden">{{ 'blocks.payment_methods' | t }}</span>
+  <ul
+    class="payment-icons__list"
+    role="list"
+  >
+    {%- for type in payment_types -%}
+      {%- assign payment_type = type | strip -%}
+      {%- if payment_type != blank -%}
+        {%- capture payment_icon -%}
+          {{- payment_type | payment_type_svg_tag: class: 'icon icon--full-color' -}}
+        {%- endcapture -%}
+        {%- if payment_icon != blank -%}
+          <li class="payment-icons__item">{{ payment_icon }}</li>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</div>
+
+{% stylesheet %}
+  /* Payment icons */
+  .payment-icons { width: 100%; min-width: 0; }
+  .payment-icons__list { display: flex; align-items: center; justify-content: var(--alignment); flex-wrap: wrap; gap: var(--icon-gap); margin: 0; padding: 0; list-style: none; }
+  .payment-icons__item { display: flex; align-items: center; flex-shrink: 0; }
+  .payment-icons__item > svg { width: auto; height: auto; max-height: 22px; }
+  @media screen and (max-width: 749px) {
+  .payment-icons .payment-icons__list { justify-content: flex-start; }
+  }
+  /* end Payment icons */
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.payment_icons",
+  "tag": null,
+  "class": "payment-icons",
+  "settings": [
+    {"type": "textarea", "id": "payment_types", "label": "t:joyo_payment_icons.names", "info": "t:joyo_payment_icons.names_info"},
+    {
+      "type": "select",
+      "id": "horizontal_alignment",
+      "label": "t:settings.alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "t:options.direction_start"
+        },
+        {
+          "value": "center",
+          "label": "t:options.direction_center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.direction_end"
+        },
+        {
+          "value": "space-between",
+          "label": "t:options.space_between"
+        }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.payment_icons",
+      "category": "t:categories.footer",
+      "settings": {"payment_types": "american_express, apple_pay, diners_club, discover, google_pay, master, paypal, shopify_pay, visa"}
+    }
+  ]
+}
+{% endschema %}

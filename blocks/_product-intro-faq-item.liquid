@@ -1,0 +1,27 @@
+{% doc %}
+  An editable Product Intro question and rich-text answer using native disclosure behavior.
+  @example Rendered as a child of Product Faqs.
+{% enddoc %}
+<details class="product-intro-faq__item"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+  <summary class="product-intro-faq__summary">
+    <span class="product-intro-faq__title">{{ block.settings.title | escape }}</span>
+    <svg class="product-intro-faq__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+      <path d="M2.7 9H15.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="product-intro-faq__icon-vertical" d="M9 2.7V15.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </summary>
+  <div class="product-intro-faq__content rte">{{ block.settings.content }}</div>
+</details>
+
+{% schema %}
+{
+  "name": "t:joyo_product_intro_faq.item",
+  "tag": null,
+  "settings": [
+    {"type": "text", "id": "title", "label": "t:settings.heading", "default": "Product question"},
+    {"type": "richtext", "id": "content", "label": "t:settings.text", "default": "<p>Add the answer for this product in the theme editor.</p>"},
+    {"type": "checkbox", "id": "open", "label": "t:joyo_product_intro_faq.open", "default": false}
+  ],
+  "presets": [{"name": "t:joyo_product_intro_faq.item"}]
+}
+{% endschema %}

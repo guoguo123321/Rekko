@@ -1,0 +1,531 @@
+{% comment %}
+  Shipping with editable Slice blocks, service media, text and links.
+  @example Add Shipping in the theme editor; edit each service image, text and link.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'image-swiper.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign carousel_id = 'Shipping-' | append: section.id
+  assign devices = 'dk,tb,mb' | split: ','
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<image-swiper-component
+  class="shipping__section show-pagination-pc-{{ section.settings.show_pagination_pc }} show-pagination-mb-{{ section.settings.show_pagination_mb }} show-navigation-pc-{{ section.settings.show_navigation_pc }} show-navigation-mb-{{ section.settings.show_navigation_mb }} section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} shipping__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  data-loop="{{ section.settings.swiper_loop }}" data-centered="{{ section.settings.centered }}" data-autoplay="{{ section.settings.autoplay }}" data-speed="{{ section.settings.autoplay_speed }}"
+  style="{% render 'gap-style', value: section.settings.item_gap, name: 'shipping-gap', disable_scaling: true %} {% render 'spacing-padding', settings: section.settings %} --image-swiper-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --image-swiper-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --image-swiper-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.' | plus: 0
+        endif
+        assign columns = columns | plus: 0
+        if columns <= 0 or columns == blank
+          case device
+            when 'dk'
+              assign columns = 4
+            when 'tb'
+              assign columns = 2
+            else
+              assign columns = 1
+          endcase
+        endif
+        assign columns = columns | at_least: 0.25 | at_most: 20
+      %}
+      --image-swiper-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    --shipping-item-background: {{ section.settings.item_background }}; --shipping-item-border-width: {% if section.settings.item_border %}{{ section.settings.item_border_width }}px{% else %}0px{% endif %}; --shipping-item-border-color: {{ section.settings.item_border_color }}; --shipping-item-radius: {{ section.settings.item_radius | default: 'var(--border-radius-24)' | escape }};"
+>
+  <div class="shipping__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div id="{{ carousel_id }}" class="swiper shipping__viewport" data-image-swiper tabindex="0" role="region" aria-label="{{ 'joyo_shipping.carousel' | t | escape }}">
+    <div class="swiper-wrapper shipping__track">{% content_for 'blocks' %}</div>
+  </div>
+  {% render 'joyo-swiper-pagination' %}
+</image-swiper-component>
+
+{% schema %}
+{
+  "name": "t:joyo_shipping.name",
+  "class": "shipping",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_shipping-slice"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"checkbox","id":"swiper_loop","label":"t:joyo_image_swiper.swiper_loop","default":false},
+    {"type": "checkbox","id": "show_navigation_pc","label": "Show navigation arrows (PC)","default": true},
+    {"type": "checkbox","id": "show_navigation_mb","label": "Show navigation arrows (Mobile)","default": true},
+    {"type": "checkbox","id": "show_pagination_pc","label": "t:settings.desktop_pagination","default": false},
+    {"type": "checkbox","id": "show_pagination_mb","label": "t:settings.mobile_pagination","default": true},
+    {
+      "type": "header",
+      "content": "t:joyo_image_swiper.items"
+    },
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "4",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"1.8","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.1","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {"type":"checkbox","id":"centered","label":"t:joyo_image_swiper.centered","default":false},
+    {
+      "type": "header",
+      "content": "t:joyo_logo_list.swiper_item"
+    },
+    {"type":"color","id":"item_background","label":"t:settings.background_color","default":"#fafafa"},
+    {"type":"checkbox","id":"item_border","label":"t:joyo_logo_list.border","default":true},
+    {"type":"range","id":"item_border_width","label":"t:settings.border_width","min":0,"max":10,"step":1,"unit":"px","default":1,"visible_if":"{{ section.settings.item_border }}"},
+    {"type":"color","id":"item_border_color","label":"t:joyo_logo_list.border_color","default":"#ececec","visible_if":"{{ section.settings.item_border }}"},
+    {"type":"text","id":"item_radius","label":"t:joyo_logo_list.border_radius","default":"var(--border-radius-24)"},
+    {"type":"text","id":"item_gap","label":"t:settings.gap","default":"clamp(12px,1.838vw,25px)","info":"Space between items. Supports numbers (px), CSS units, clamp(), and var()."},
+    {
+      "type": "header",
+      "content": "t:content.navigation"
+    },
+    {"type":"checkbox","id":"autoplay","label":"t:settings.auto_rotate_slides","default":false},
+    {"type":"range","id":"autoplay_speed","label":"t:settings.speed","min":3,"max":7,"step":1,"unit":"s","default":4,"visible_if":"{{ section.settings.autoplay }}"},
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_shipping.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {},
+          "block_order": []
+        },
+        "shipping_1": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"/><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"/><path d=\"M32 4V1\"/></svg>",
+                "width": "clamp(40px,3.666667vw,44px)",
+                "padding-block-end": 30,
+                "padding_bottom_mobile": 24
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>Official Direct Warranty</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#171932",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>12-Month Official Warranty & Direct Factory Technical Support</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#666666"
+              }
+            },
+            "link": {
+              "type": "button",
+              "settings": {
+                "label": "Learn More",
+                "style_class": "button-unstyled",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "link_text_color": "#171932"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description",
+            "link"
+          ]
+        },
+        "shipping_2": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M52 35A25 25 0 1 1 36 8M7 44c15 0 28-6 43-18\"/><path d=\"m34 20 7 1 13-5 7 2-15 11-7 1-9-7Z\" stroke=\"#ff6b2b\"/></svg>",
+                "width": "clamp(40px,3.666667vw,44px)",
+                "padding-block-end": 30,
+                "padding_bottom_mobile": 24
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>Fast Global Fulfilment</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#171932",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Dispatched within 1–3 Business Days from Local & Regional Warehouses</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#666666"
+              }
+            },
+            "link": {
+              "type": "button",
+              "settings": {
+                "label": "Learn More",
+                "style_class": "button-unstyled",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "link_text_color": "#171932"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description",
+            "link"
+          ]
+        },
+        "shipping_3": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"13\" y=\"4\" width=\"38\" height=\"56\" rx=\"4\"/><path d=\"M25 8h14M27 55h10\"/><path d=\"M24 43V22l17 21V22\" stroke=\"#ff6b2b\"/></svg>",
+                "width": "clamp(40px,3.666667vw,44px)",
+                "padding-block-end": 30,
+                "padding_bottom_mobile": 24
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>30-Day Money-Back Guarantee</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#171932",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Try Your Gear at Home – Hassle-Free Returns Within 30 Days</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#666666"
+              }
+            },
+            "link": {
+              "type": "button",
+              "settings": {
+                "label": "Learn More",
+                "style_class": "button-unstyled",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "link_text_color": "#171932"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description",
+            "link"
+          ]
+        },
+        "shipping_4": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 10c-3 5-2 16 1 20l4 5v5c-9 3-16 5-16 13v5h44v-5c0-8-7-10-16-13v-5l4-5c3-4 4-15 1-20-5-8-17-8-22 0Z\"/><path d=\"M15 8H5v17l8 7-8 6v12M49 8h10v17l-8 7 8 6v12\" stroke=\"#ff6b2b\"/></svg>",
+                "width": "clamp(40px,3.666667vw,44px)",
+                "padding-block-end": 30,
+                "padding_bottom_mobile": 24
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>Musician Support Team</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#171932",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Need Tone or Setup Advice? Contact Us Anytime</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "line_height": "custom",
+                "line_height_custom": "1.35",
+                "text_color": "#666666"
+              }
+            },
+            "link": {
+              "type": "button",
+              "settings": {
+                "label": "Learn More",
+                "style_class": "button-unstyled",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "link_text_color": "#171932"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description",
+            "link"
+          ]
+        }
+      },
+      "block_order": [
+        "shipping_1",
+        "shipping_2",
+        "shipping_3",
+        "shipping_4"
+      ]
+    }
+  ]
+}
+{% endschema %}

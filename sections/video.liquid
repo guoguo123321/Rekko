@@ -1,0 +1,276 @@
+{% comment %}
+  Video banner with the Image swiper Header and Slide-compatible editable content.
+  @example Add Video in the theme editor, select a video and edit Heading, Text and Button.
+{% endcomment %}
+<script src="{{ 'joyo-section-reveal.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+<script src="{{ 'joyo-video.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign video_id = 'JoyoVideo-' | append: section.id
+  assign poster = section.settings.poster | default: section.settings.video.preview_image
+  assign poster_mobile = section.settings.poster_mobile
+  assign image_alt = section.settings.image_alt | default: poster.alt | default: poster_mobile.alt | default: section.settings.video.alt
+  if poster_mobile != blank
+    assign poster_mobile_url = poster_mobile | image_url: width: 1500
+  endif
+  if poster != blank
+    assign poster_url = poster | image_url: width: 2000
+  endif
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<joyo-section-reveal data-reveal-type="video"
+  class="video__section section section--{{ section_width }} spacing-style disable-section-top-offset{% if section.settings.layout == 'custom' %} video__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --video-content-width: {{ section.settings.custom_width | escape }}; --video-radius: {{ section.settings.corner_radius | escape }}; --video-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --video-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <div class="video__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <joyo-video-component class="video__banner" data-poster="{{ poster_url | escape }}" data-poster-mobile="{{ poster_mobile_url | escape }}" style="--video-ratio: {{ section.settings.video.aspect_ratio | default: poster.aspect_ratio | default: 1.7777778 }};">
+    {% if section.settings.video != blank %}
+      {{ section.settings.video | video_tag: id: video_id, poster: poster_url, autoplay: false, loop: true, muted: true, controls: true, playsinline: true, preload: 'none', class: 'video__media', ref: 'video', aria-label: image_alt }}
+    {% elsif poster != blank or poster_mobile != blank %}
+      <picture class="video__media">
+        {% if poster_mobile != blank %}
+          <source media="(max-width: 749px)" srcset="{{ poster_mobile | image_url: width: 375 }} 375w, {{ poster_mobile | image_url: width: 750 }} 750w, {{ poster_mobile | image_url: width: 1100 }} 1100w, {{ poster_mobile_url }} 1500w" sizes="100vw" width="{{ poster_mobile.width }}" height="{{ poster_mobile.height }}">
+        {% endif %}
+        {% assign fallback_poster = poster | default: poster_mobile %}
+        {{ fallback_poster | image_url: width: 3840 | image_tag: widths: '480, 750, 1100, 1500, 2000, 3000, 3840', sizes: '100vw', loading: loading, class: 'video__media', alt: image_alt }}
+      </picture>
+    {% else %}
+      {{ 'hero-apparel-1' | placeholder_svg_tag: 'video__media' }}
+    {% endif %}
+    {% if section.settings.toggle_overlay %}
+      {% render 'overlay', settings: section.settings, layer: '1' %}
+    {% endif %}
+    {% content_for 'block', type: '_video-content', id: 'static-content' %}
+    {% if section.settings.show_story and section.settings.story_text != blank %}
+      <div class="video__story" style="--video-story-color: {{ section.settings.story_color }};">
+        <span class="video__story-text">{{ section.settings.story_text | escape }}</span>
+        <svg class="video__story-arrow" xmlns="http://www.w3.org/2000/svg" width="16.2962963" height="14.7966041" viewBox="0 0 16.2962963 14.7966041" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M6.976 0h2.326v10.62l5.466-5.492 1.528 1.527-8.157 8.142L0 6.655l1.528-1.527 5.448 5.492Z" />
+        </svg>
+      </div>
+    {% endif %}
+    {% if section.settings.video != blank %}
+      <button
+        type="button" class="video__toggle" ref="toggle" on:click="/toggleVideo"
+        aria-controls="{{ video_id }}" aria-pressed="false"
+        aria-label="{{ 'accessibility.play_video' | t | escape }}"
+        data-play-label="{{ 'accessibility.play_video' | t | escape }}"
+        data-pause-label="{{ 'accessibility.pause_video' | t | escape }}"
+        data-show-control="{{ section.settings.show_control }}" hidden
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="23" cy="23" r="23" fill="#fff" />
+          <path class="video__pause" d="M17.22 14.86V32.05M28.06 14.86V32.05" stroke="#222" stroke-width="3.77" stroke-linecap="round" />
+          <path class="video__play" d="M18 13L33 23L18 33Z" fill="#222" />
+        </svg>
+      </button>
+      <span class="visually-hidden" ref="status" role="status" data-error="{{ 'accessibility.joyo_video_play_error' | t | escape }}"></span>
+    {% endif %}
+  </joyo-video-component>
+</joyo-section-reveal>
+
+{% schema %}
+{
+  "name": "t:joyo_video.name",
+  "class": "video",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"video","id":"video","label":"t:settings.video"},
+    {"type":"image_picker","id":"poster","label":"t:joyo_video.poster"},
+    {"type":"image_picker","id":"poster_mobile","label":"t:joyo_video.poster_mobile"},
+    {"type":"text","id":"image_alt","label":"Image Alt"},
+    {"type":"text","id":"corner_radius","label":"t:joyo_video.corner_radius","default":"clamp(16px,2.352941176470588vw,32px)"},
+    {"type":"checkbox","id":"show_control","label":"t:joyo_video.show_control","default":true},
+    {"type":"checkbox","id":"toggle_overlay","label":"t:settings.media_overlay"},
+    {"type":"color","id":"overlay_color","label":"t:settings.overlay_color","alpha":true,"default":"#00000026","visible_if":"{{ section.settings.toggle_overlay }}"},
+    {
+      "type": "select",
+      "id": "overlay_style",
+      "label": "t:settings.overlay_style",
+      "options": [
+        {
+          "value": "solid",
+          "label": "t:options.solid"
+        },
+        {
+          "value": "gradient",
+          "label": "t:options.gradient"
+        }
+      ],
+      "default": "solid",
+      "visible_if": "{{ section.settings.toggle_overlay }}"
+    },
+    {
+      "type": "select",
+      "id": "gradient_direction",
+      "label": "t:settings.gradient_direction",
+      "options": [
+        {
+          "value": "to top",
+          "label": "t:options.up"
+        },
+        {
+          "value": "to bottom",
+          "label": "t:options.down"
+        }
+      ],
+      "default": "to top",
+      "visible_if": "{{ section.settings.toggle_overlay and section.settings.overlay_style == 'gradient' }}"
+    },
+    {"type":"checkbox","id":"show_story","label":"t:joyo_video.show_story","default":false},
+    {"type":"text","id":"story_text","label":"t:settings.text","default":"Our Story","visible_if":"{{ section.settings.show_story }}"},
+    {"type":"color","id":"story_color","label":"t:settings.color","default":"#ffffff","visible_if":"{{ section.settings.show_story }}"},
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_video.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Trusted by Musicians Worldwide</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "static-content": {
+          "type": "_video-content",
+          "settings": {
+            "horizontal_alignment_flex_direction_column": "center",
+            "padding-inline-start": 48,
+            "padding-inline-end": 48,
+            "padding-block-start": 48,
+            "padding-block-end": 48
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "name": "t:names.heading",
+              "settings": {
+                "text": "t:html_defaults.new_arrivals_h3"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "t:html_defaults.latest_products",
+                "padding-block-end": 20
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "t:text_defaults.shop_now_button_label",
+                "link": "shopify://collections/all"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ],
+          "name": "t:names.slide",
+          "static": true
+        }
+      }
+    }
+  ]
+}
+{% endschema %}
+

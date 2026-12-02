@@ -1,0 +1,225 @@
+
+
+{% comment %}
+  Article with an H2-generated table of contents and editable sidebar resources.
+  @example Used by the article template; configure layout and sidebar in the editor.
+{% endcomment %}
+<script src="{{ 'blog-post.js' | asset_url }}" type="module"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container' or section.settings.layout == blank
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<blog-post-component class="blog-post__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} blog-post__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  data-section-id="{{ section.id }}"
+  style="{% render 'spacing-padding', settings: section.settings %} --blog-post-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --blog-post-top-tablet: {{ section.settings.padding_top_tablet }}px; --blog-post-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --blog-post-top-mobile: {{ section.settings.padding_top_mobile }}px; --blog-post-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <div class="blog-post__layout">
+    {% render 'blog-post-sidebar', article: article, blog: blog, section: section %}
+  <div
+    class="
+      blog-post__main
+      layout-panel-flex
+      layout-panel-flex--column
+      section-content-wrapper
+      mobile-column
+    "
+    style="
+      {% render 'layout-panel-style', settings: section.settings %}
+    "
+  >
+    {% content_for 'blocks' %}
+
+    {% if blog.comments_enabled? %}
+      <div class="blog-post-comments-container">
+        <h2 class="h3">{{- 'blogs.article.comments_heading' | t: count: article.comments_count -}}</h2>
+
+        <div class="blog-post-comments">
+          {% paginate article.comments by 10 %}
+            {% for comment in article.comments %}
+              <div class="blog-post-comment">
+                {{ comment.content }}
+                <div class="blog-post-comment__author">
+                  <span class="blog-post-comment__author-name">{{- comment.author -}}</span>
+                  <span>{{- 'blogs.article.comment_author_separator' | t -}}</span>
+                  <span class="blog-post-comment__date">
+                    {{- comment.created_at | time_tag: format: 'date' -}}
+                  </span>
+                </div>
+              </div>
+            {% endfor %}
+
+            <div class="blog-post-comments-pagination">
+              {{- paginate | default_pagination -}}
+            </div>
+          {% endpaginate %}
+        </div>
+
+        {% render 'blog-comment-form', article: article, section_id: section.id %}
+      </div>
+    {% endif %}
+  </div>
+  </div>
+</blog-post-component>
+
+<script type="application/ld+json">
+  {{ article | structured_data }}
+</script>
+
+{% stylesheet %}
+  .blog-post-comments-container {
+    width: 100%;
+    max-width: var(--normal-content-width);
+    margin: 0 auto;
+  }
+
+  .blog-post-comments {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-3xl);
+  }
+
+  .blog-post-comment__author {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    margin-top: var(--margin-md);
+    font-size: var(--font-size--body-sm);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
+  }
+
+  .blog-post-comments-pagination {
+    display: flex;
+    justify-content: center;
+    gap: var(--gap-2xs);
+  }
+
+  .blog-post-comments-pagination,
+  .blog-post-comments-pagination a {
+    color: var(--color-foreground);
+  }
+
+  .blog-post-comments-pagination .current {
+    color: var(--color-foreground);
+  }
+
+  .blog-post-comments-pagination .current,
+  .blog-post-comments-pagination a {
+    display: block;
+    padding: var(--padding-2xs) var(--padding-xs);
+  }
+
+  .blog-post-comments-pagination .current,
+  .blog-post-comments-pagination a:hover {
+    border-bottom: 1px solid var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.blog_post",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    },
+    {
+      "type": "_blog-post-title"
+    },
+    {
+      "type": "_blog-post-info-text"
+    },
+    {
+      "type": "_blog-post-featured-image"
+    },
+    {
+      "type": "_blog-post-content"
+    }
+  ],
+  "class": "section-wrapper blog-post",
+  "settings": [
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"container","options":[
+      {"value":"full","label":"t:options.full"},
+      {"value":"container","label":"t:joyo_image_swiper.container"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"header","content":"t:blog_post_sidebar.settings_heading"},
+    {"type":"checkbox","id":"show_toc","label":"t:blog_post_sidebar.show_toc","default":true},
+    {"type":"checkbox","id":"show_share","label":"t:blog_post_sidebar.show_share","default":true},
+    {"type":"url","id":"youtube_url","label":"t:options.youtube","visible_if":"{{ section.settings.show_share }}"},
+    {"type":"url","id":"tiktok_url","label":"t:options.tiktok","visible_if":"{{ section.settings.show_share }}"},
+    {"type":"checkbox","id":"show_latest","label":"t:blog_post_sidebar.show_latest","default":true},
+    {"type":"blog","id":"sidebar_blog","label":"t:settings.blog"},
+    {
+      "type": "select",
+      "id": "content_direction",
+      "label": "t:settings.direction",
+      "options": [
+        {
+          "value": "column",
+          "label": "t:options.vertical"
+        }
+      ],
+      "default": "column",
+      "visible_if": "{{ section.settings.gap < 0 }}"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 100
+    },
+    {"type":"header","content":"t:joyo_blog.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": []
+}
+{% endschema %}

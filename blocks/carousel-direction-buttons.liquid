@@ -1,0 +1,14 @@
+{% doc %}
+  Editable carousel controls inside a Header. The carousel owns navigation behavior.
+  @example Add Carousel arrows inside the Image swiper Header.
+{% enddoc %}
+{% assign carousel_id = 'ImageSwiper-' | append: section.id %}
+{% render 'carousel-direction-buttons', controls_id: carousel_id, shopify_attributes: block.shopify_attributes %}
+
+{% schema %}
+{
+  "name": "t:joyo_image_swiper.direction_buttons",
+  "tag": null,
+  "presets": [{"name": "t:joyo_image_swiper.direction_buttons", "category": "t:categories.layout"}]
+}
+{% endschema %}

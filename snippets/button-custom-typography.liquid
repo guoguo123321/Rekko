@@ -1,0 +1,23 @@
+{% doc %}
+  Preserves saved Custom style typography when the Button uses the Default preset.
+  The Custom typography preset is applied directly by the button snippet.
+
+  @param {object} settings - Button block settings
+
+  @example
+  <a style="{% render 'button-custom-typography', settings: block.settings %}">Shop now</a>
+{% enddoc %}
+{%- liquid
+  assign custom_size = settings.custom_button_font_size | default: '16px'
+  assign custom_weight = settings.custom_button_font_weight | default: '700' | strip
+  assign custom_line_height = settings.custom_button_line_height | default: '1.5' | strip
+  if custom_weight contains ';' or custom_weight contains '{' or custom_weight contains '}' or custom_weight contains '<' or custom_weight contains '>'
+    assign custom_weight = '700'
+  endif
+  if custom_line_height contains ';' or custom_line_height contains '{' or custom_line_height contains '}' or custom_line_height contains '<' or custom_line_height contains '>'
+    assign custom_line_height = '1.5'
+  endif
+-%}
+font-size: {% render 'typography-font-size', settings: settings, custom_value: custom_size %};
+font-weight: {{ custom_weight | escape }};
+line-height: {{ custom_line_height | escape }};

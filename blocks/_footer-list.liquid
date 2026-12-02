@@ -1,0 +1,171 @@
+<div
+  class="footer-list spacing-style"
+  style="{% render 'responsive-padding-style', settings: block.settings %} --footer-list-column-gap: {{ block.settings.column_gap | default: 'clamp(25px, 3.75vw, 60px)' | escape }}; --footer-list-row-gap: {{ block.settings.row_gap | default: 'clamp(13px, 1.911764vw, 26px)' | escape }};"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .footer-list {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: var(--footer-list-column-gap);
+    row-gap: var(--footer-list-row-gap);
+    align-items: start;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .footer-list.spacing-style {
+    padding-block: var(--joyo-padding-top-desktop) var(--joyo-padding-bottom-desktop);
+    padding-inline: var(--joyo-padding-left-desktop) var(--joyo-padding-right-desktop);
+  }
+
+  @media screen and (max-width: 749px) {
+    .group-block-content:has(> .footer-list) {
+      container: footer-list-container / inline-size;
+    }
+
+    .footer-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-list.spacing-style {
+      padding-block: var(--joyo-padding-top-mobile) var(--joyo-padding-bottom-mobile);
+      padding-inline: var(--joyo-padding-left-mobile) var(--joyo-padding-right-mobile);
+    }
+    @container footer-list-container (max-width: 400px) {
+      .footer-list {
+        /* grid-template-columns: minmax(0, 1fr); */
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer List",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_footer-list-item"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "column_gap",
+      "label": "Horizontal gap",
+      "default": "clamp(25px, 3.75vw, 60px)"
+    },
+    {
+      "type": "text",
+      "id": "row_gap",
+      "label": "Vertical gap",
+      "default": "clamp(13px, 1.911764vw, 26px)"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer List",
+      "category": "t:categories.footer",
+      "blocks": [
+        {
+          "type": "_footer-list-item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

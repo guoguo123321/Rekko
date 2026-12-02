@@ -1,0 +1,190 @@
+{%- doc -%}
+  Intended for use in a block similar to the text block.
+
+  @param {string} [class] - custom class to define in addition to text-block classes
+  @param {string} [fallback_text] - fallback text if settings.text does not exist
+  @param {object} [block] - The block object
+  @param {string} [width] - width of the text block
+{%- enddoc -%}
+
+{% render 'text-block-styles' %}
+{%- capture resolved_font_size -%}
+  {%- render 'typography-font-size', settings: block.settings -%}
+{%- endcapture -%}
+
+{% liquid
+  assign block_settings = block.settings
+  assign text_content = block_settings.text
+  if block_settings.content_type == 'rich_text'
+    assign text_content = block_settings.rich_text
+  endif
+  assign plain_text = text_content | strip_newlines | strip
+  assign visible_text = plain_text | strip_html
+  assign text_width = width | default: block_settings.width
+  if block_settings.max_width == 'custom'
+    assign custom_max_width = block_settings.max_width_custom | strip | default: '100%'
+    assign non_numeric_width = custom_max_width | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' | remove: '+'
+    if non_numeric_width == blank
+      assign numeric_width = custom_max_width | times: 1.0
+      if numeric_width > 0
+        assign custom_max_width = numeric_width | append: 'px'
+      else
+        assign custom_max_width = '100%'
+      endif
+    elsif custom_max_width contains ';' or custom_max_width contains '{' or custom_max_width contains '}' or custom_max_width contains '<' or custom_max_width contains '>'
+      assign custom_max_width = '100%'
+    endif
+  endif
+  assign responsive_padding = false
+  if block_settings.padding_top_mobile != nil
+    assign responsive_padding = true
+  endif
+
+  assign font_size_value = resolved_font_size | split: 'rem' | first | times: 1.0
+
+  if block_settings.font_size contains 'heading-lg' or block_settings.font_size contains 'heading-xl' or font_size_value >= 3
+    assign type = 'display'
+  elsif block_settings.font_size contains 'heading' or font_size_value >= 1.25
+    assign type = 'heading'
+  else
+    assign type = 'body'
+  endif
+  if block_settings.type_preset == 'rte' or block_settings.type_preset == 'paragraph'
+    assign is_rte = true
+  endif
+
+  capture text_block_classes
+    if text_width == 'fit-content'
+      echo ' text-block--fit-alignment '
+    endif
+    if block_settings.max_width == 'custom'
+      echo ' text-block--custom-max-width '
+    endif
+    if responsive_padding
+      echo ' text-block--responsive-padding '
+    endif
+    if text_width == '100%' or text_width == 'fit-content'
+      echo 'text-block--align-' | append: block_settings.alignment
+      if text_width == '100%' and block_settings.max_width == 'none'
+        echo ' text-block--full-width '
+      endif
+    endif
+    if block_settings.type_preset == 'custom'
+      echo ' custom-typography '
+      if block_settings.font_size != ''
+        echo ' custom-font-size '
+      endif
+      if block_settings.color != ''
+        echo ' custom-color '
+      endif
+    endif
+    if block_settings.background
+      echo ' text-block--background '
+    endif
+    if is_rte
+      echo ' rte '
+    endif
+  endcapture
+%}
+
+{% capture attributes %}
+  class="{{ class }} spacing-style text-block text-block--{{ block.id }} {{ block_settings.type_preset }}
+    {{ text_block_classes }}
+  "
+
+  style="
+    {% if responsive_padding %}
+      {% render 'responsive-padding-style', settings: block_settings %}
+    {% else %}
+      {% render 'spacing-padding', settings: block_settings %}
+    {% endif %}
+    {% render 'typography-style', settings: block_settings %}
+    {% if block_settings.text_color != blank %}
+      --color: {{ block_settings.text_color }};
+      --color-rgb: {{ block_settings.text_color.rgb }};
+    {% endif %}
+
+    --width: {{ text_width }};
+    {% if block_settings.max_width == 'custom' %}
+      --text-block-custom-max-width: {{ custom_max_width | escape }};
+      --max-width: 100%;
+    {% else %}
+      --max-width: var(--max-width--{{ type }}-{{ block_settings.max_width }});
+    {% endif %}
+    {% if text_width == 'fit-content' %}
+      --text-align: {{ block_settings.text_alignment | default: block_settings.alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {% elsif text_width == '100%' %}
+      --text-align: {{ block_settings.alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
+    {% endif %}
+    {% if block_settings.background %}
+      --text-background-color: {{ block_settings.background_color | default: 'rgb(255 255 255 / 1.0)' }};
+      --text-corner-radius: {{ block_settings.corner_radius }}px;
+      --text-padding: max(var(--padding-2xs), calc((var(--text-corner-radius) + var(--padding-xs)) * (1 - cos(45deg))));
+    {% endif %}
+  "
+
+  {{ block.shopify_attributes }}
+{% endcapture %}
+
+{% liquid
+  # {{ attributes }} must be on the immediate HTML parent of the text to preserve
+  # the click-to-edit connection in the theme editor. Any break between the text,
+  # including if-statements, will break the connection.
+
+  assign element = 'div'
+  if is_rte
+    assign element = 'rte-formatter'
+  endif
+%}
+
+{% if fallback_text != blank and visible_text == blank %}
+  <div {{ attributes | strip_newlines | strip }}>
+    {{ fallback_text }}
+  </div>
+{% elsif plain_text != blank %}
+  <{{ element }} {{ attributes | strip_newlines | strip }}>
+    {{ text_content }}
+  </{{ element }}>
+{% endif %}
+
+{% stylesheet %}
+  :root {
+    --text-align-default: start;
+  }
+
+  /* Base text-block sizing, spacing, wrapping, and helper classes live in text-block-styles.liquid. */
+  .text-block {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: var(--horizontal-alignment);
+    color: var(--color, var(--color-foreground));
+  }
+
+  [style*='--horizontal-alignment: center'] .text-block {
+    --text-align-default: center;
+  }
+
+  [style*='--horizontal-alignment: flex-end'] .text-block {
+    --text-align-default: end;
+  }
+
+  [style*='--horizontal-alignment: flex-start'] > .text-block {
+    --text-align-default: start;
+  }
+
+  [style*='--horizontal-alignment: center'] > .text-block {
+    --text-align-default: center;
+  }
+
+  [style*='--horizontal-alignment: flex-end'] > .text-block {
+    --text-align-default: end;
+  }
+
+  .text-block > * {
+    width: var(--width, 100%);
+    max-inline-size: min(100%, var(--max-width, 100%));
+    text-align: var(--text-align, var(--text-align-default));
+    text-wrap: var(--text-wrap);
+  }
+{% endstylesheet %}

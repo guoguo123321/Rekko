@@ -1,0 +1,38 @@
+{%- doc -%}
+  Emits desktop clamp padding and independent mobile padding tokens.
+  The fluid value uses the desktop pixel value divided by 13.6 (1360px design width).
+
+  @param {object} settings - Block settings with desktop and mobile padding values
+
+  @example
+  <div style="{% render 'responsive-padding-style', settings: block.settings %}">
+{%- enddoc -%}
+{%- liquid
+  assign sides = 'top,bottom,left,right' | split: ','
+  assign desktop_keys = 'padding-block-start,padding-block-end,padding-inline-start,padding-inline-end' | split: ','
+  for side in sides
+    assign desktop_key = desktop_keys[forloop.index0]
+    assign mobile_key = 'padding_' | append: side | append: '_mobile'
+    assign desktop_value = settings[desktop_key] | default: 0
+    assign mobile_value = settings[mobile_key] | default: desktop_value
+    assign lower_value = mobile_value | at_most: desktop_value
+    assign upper_value = desktop_value | at_least: mobile_value
+    assign fluid_value = desktop_value | divided_by: 13.6 | round: 6
+    echo '--joyo-padding-' | append: side | append: '-desktop:clamp('
+    echo lower_value | append: 'px,'
+    echo fluid_value | append: 'vw,'
+    echo upper_value | append: 'px);'
+    echo '--joyo-padding-' | append: side | append: '-mobile:'
+    echo mobile_value | append: 'px;'
+  endfor
+-%}
+
+{% stylesheet %}
+  @media screen and (max-width: 749px) {
+    .spacing-style.spacing-style--mobile-padding {
+      padding-block: calc(var(--joyo-padding-top-mobile) + var(--section-top-offset, 0px))
+        var(--joyo-padding-bottom-mobile);
+      padding-inline: var(--joyo-padding-left-mobile) var(--joyo-padding-right-mobile);
+    }
+  }
+{% endstylesheet %}

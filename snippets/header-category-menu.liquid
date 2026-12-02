@@ -1,0 +1,64 @@
+{%- doc -%}
+  Category sidebar and collection product rows for the desktop header.
+  Second-level entries form collapsible groups; each category selects its own collection panel.
+  @param {object} parent_link - Top-level navigation link.
+  @param {string} menu_id - Menu identity within this header.
+  @param {object} section - Header section.
+  @param {object} block - Header menu settings.
+  @example
+  {% render 'header-category-menu', parent_link: link, menu_id: 'MegaMenuList-1', section: section, block: block %}
+{%- enddoc -%}
+{% liquid
+  assign category_id = section.id | append: '-' | append: block.id | append: '-' | append: menu_id
+  assign default_group_index = 1
+  assign default_panel_id = category_id | append: '-panel-1'
+  # Select the first third-level entry even when an earlier group is a leaf link.
+  for category in parent_link.links
+    if category.links != blank
+      assign default_group_index = forloop.index
+      assign default_panel_id = category_id | append: '-panel-' | append: forloop.index | append: '-row-1'
+      break
+    endif
+  endfor
+%}
+<div class="header-menu__catalog section section--full-width-margin section--{{ section.settings.section_width }}" data-category-menu>
+  <div class="header-menu__catalog-layout">
+    <div class="header-menu__categories">
+      {% for category in parent_link.links %}
+        {% assign panel_id = category_id | append: '-panel-' | append: forloop.index %}
+        {% if category.links != blank %}
+          <details class="header-menu__category-group" {% if forloop.index == default_group_index %}open{% endif %}>
+            <summary class="header-menu__category-summary" on:click="/toggleCategoryGroup">{{ category.title | escape }}<span aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><polyline points="3 6 8 10 13 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></summary>
+            <div class="header-menu__category-children">
+            {% for child in category.links %}
+              {% assign row_id = panel_id | append: '-row-' | append: forloop.index %}
+              <a class="header-menu__category" href="#{{ row_id }}" data-category-panel="{{ row_id }}" {% if row_id == default_panel_id %}data-category-default aria-current="true"{% endif %} on:pointerenter="/previewCategory" on:focus="/previewCategory" on:click="/selectCategory">{{ child.title | escape }}</a>
+            {% endfor %}
+            </div>
+          </details>
+        {% else %}
+          <a class="header-menu__category header-menu__category--parent" href="#{{ panel_id }}" data-category-panel="{{ panel_id }}" {% if panel_id == default_panel_id %}data-category-default aria-current="true"{% endif %} on:pointerenter="/previewCategory" on:focus="/previewCategory" on:click="/selectCategory">{{ category.title | escape }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="header-menu__category-content">
+      {% for category in parent_link.links %}
+        {% assign panel_id = category_id | append: '-panel-' | append: forloop.index %}
+          {% if category.links != blank %}
+            {% for child in category.links %}
+              {% assign row_id = panel_id | append: '-row-' | append: forloop.index %}
+              <div id="{{ row_id }}" class="header-menu__category-panel" data-category-content {% unless row_id == default_panel_id %}hidden{% endunless %}>
+                {% assign product_row_id = row_id | append: '-products' %}
+                {% render 'header-category-row', link: child, row_id: product_row_id, image_border_radius: block.settings.image_border_radius %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div id="{{ panel_id }}" class="header-menu__category-panel" data-category-content {% unless panel_id == default_panel_id %}hidden{% endunless %}>
+            {% assign row_id = panel_id | append: '-row-1' %}
+            {% render 'header-category-row', link: category, row_id: row_id, image_border_radius: block.settings.image_border_radius %}
+            </div>
+          {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

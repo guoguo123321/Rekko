@@ -1,0 +1,20 @@
+{% doc %}
+  A comparison row. Values follow the product_list selection order in the parent section.
+  @example Rendered by Product Comparison using content_for 'blocks'.
+{% enddoc %}
+<tr role="row" class="product-comparison__row" {{ block.shopify_attributes }}>
+  <th scope="row" role="rowheader">{{ block.settings.label | escape }}</th>
+  <td role="cell">{{ block.settings.first | escape | newline_to_br }}</td>
+  {% if section.settings.products.size > 1 %}<td role="cell">{{ block.settings.second | escape | newline_to_br }}</td>{% endif %}
+</tr>
+{% schema %}
+{
+  "name": "t:joyo_product_comparison.row",
+  "settings": [
+    {"type":"text","id":"label","label":"t:joyo_product_specs.label"},
+    {"type":"textarea","id":"first","label":"t:joyo_product_comparison.first"},
+    {"type":"textarea","id":"second","label":"t:joyo_product_comparison.second"}
+  ],
+  "tag": null
+}
+{% endschema %}

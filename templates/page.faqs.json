@@ -1,0 +1,160 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+ {
+  "sections": {
+    "faqs_joyo": {
+      "type": "faqs",
+      "blocks": {
+        "general": {
+          "type": "_faqs-item",
+          "settings": {
+            "category": "Ordering & Shipping",
+            "faq": [
+              "rekko-motion-1",
+              "rekko-motion-2",
+              "rekko-motion-3",
+              "rekko-motion-4",
+              "rekko-motion-5"
+            ]
+          },
+          "blocks": {}
+        },
+        "balacize": {
+          "type": "_faqs-item",
+          "settings": {
+            "category": "Products & Technical Support",
+            "faq": [
+              "rekko-motion-1",
+              "rekko-motion-2"
+            ]
+          },
+          "blocks": {}
+        },
+        "protection": {
+          "type": "_faqs-item",
+          "settings": {
+            "category": "Warranty & Returns",
+            "faq": [
+              "rekko-motion-1",
+              "rekko-motion-2",
+              "rekko-motion-3"
+            ]
+          },
+          "blocks": {}
+        },
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 50,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 26,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "Frequently Asked Questions",
+                "width": "fit-content",
+                "max_width": "normal",
+                "max_width_custom": "600px",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-48)",
+                "line_height": "custom",
+                "line_height_custom": "1.0833",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "static-categories": {
+          "type": "_faqs-categories",
+          "static": true,
+          "settings": {
+            "categories": "Ordering & Shipping,Products & Technical Support,Warranty & Returns"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "general",
+        "balacize",
+        "protection"
+      ],
+      "settings": {
+        "layout": "custom",
+        "custom_width": "1200px",
+        "background_color": "",
+        "padding-block-start": 100,
+        "padding-block-end": 100,
+        "padding_top_tablet": 70,
+        "padding_bottom_tablet": 70,
+        "padding_top_mobile": 30,
+        "padding_bottom_mobile": 30
+      }
+    }
+  },
+  "order": [
+    "faqs_joyo"
+  ]
+}

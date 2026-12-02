@@ -1,0 +1,48 @@
+{% doc %}
+  A categorized list of FAQs using the same accordion wrapper as Product Faqs.
+  @example Select multiple faqs entries with display_name, title and multiline content fields.
+{% enddoc %}
+{% liquid
+  assign faq_entries = block.settings.faq
+%}
+{% capture faq_items %}
+  {% for faq in faq_entries %}
+    {% assign title = faq.title.value | default: faq.display_name.value %}
+    {% if title != blank %}
+    {% capture faq_item %}
+  <details class="faqs__item">
+    <summary class="faqs__summary">
+      <span>{{ title | default: faq.system.display_name | default: 'FAQs' | escape }}</span>
+      <svg class="faqs__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+        <path d="M2.7 9H15.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="faqs__icon-vertical" d="M9 2.7V15.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </summary>
+    <div class="faqs__answer">{{ faq.content.value | escape | newline_to_br }}</div>
+  </details>
+    {% endcapture %}
+    {% render 'accordion-custom-component', children: faq_item, class: 'faqs__row' %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign faq_items = faq_items | strip %}
+{% if faq_items != blank or request.design_mode %}
+  <div class="faqs__group" data-faq-item data-category="{{ block.settings.category | strip | downcase | escape }}" {{ block.shopify_attributes }}>
+    {% if faq_items != blank %}
+      {{ faq_items }}
+    {% else %}
+      <p class="faqs__empty">{{ 'joyo_faqs.select_faq' | t }}</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name":"t:joyo_faqs.item",
+  "tag":null,
+  "settings":[
+    {"type":"text","id":"category","label":"t:joyo_faqs.category","info":"t:joyo_faqs.category_info","default":"GENERAL"},
+    {"type":"metaobject_list","id":"faq","label":"t:joyo_faqs.name","metaobject_type":"faqs","limit":50}
+  ],
+  "presets":[{"name":"t:joyo_faqs.item"}]
+}
+{% endschema %}

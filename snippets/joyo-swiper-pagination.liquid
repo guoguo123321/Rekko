@@ -1,0 +1,8 @@
+{% doc %}
+  Shared dot pagination; each carousel binds its own local pagination element.
+  @example
+  {% render 'joyo-swiper-pagination' %}
+{% enddoc %}
+<div class="common-swiper-media">
+  <div class="swiper-pagination common-swiper-pagination" data-joyo-pagination data-bullet-label="{{ 'accessibility.slide_status' | t: index: 'SLIDE_NUMBER', length: 'SLIDE_COUNT' | escape }}"></div>
+</div>

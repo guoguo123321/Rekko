@@ -1,0 +1,64 @@
+<rekko-back-to-top>
+  <button
+    type="button"
+    class="back-to-top"
+    aria-label="{% if request.locale.iso_code contains 'zh' %}返回顶部{% else %}Back to top{% endif %}"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="41" height="41" viewBox="0 0 41 41" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="20.5" cy="20.5" r="20.5" fill="#F5A623" />
+      <path d="M13 13H27M20 17V29M13 24L20 17L27 24" stroke="#0E0E10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+</rekko-back-to-top>
+
+<script type="module">
+  import { scrollTo } from '@theme/scroll-container';
+
+  if (!customElements.get('rekko-back-to-top')) {
+    customElements.define('rekko-back-to-top', class extends HTMLElement {
+      constructor() {
+        super();
+        this.addEventListener('click', () => {
+          scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          });
+        });
+      }
+    });
+  }
+</script>
+
+{% stylesheet %}
+  .back-to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: var(--layer-sticky, 8);
+    display: grid;
+    place-items: center;
+    width: 41px;
+    height: 41px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    appearance: none;
+    background: #f5a623;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
+  .back-to-top svg {
+    display: block;
+    width: 41px;
+    height: 41px;
+  }
+
+  .back-to-top:focus-visible {
+    outline: 2px solid #0e0e10;
+    outline-offset: 3px;
+  }
+{% endstylesheet %}

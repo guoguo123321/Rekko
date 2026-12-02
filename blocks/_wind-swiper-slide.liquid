@@ -1,0 +1,112 @@
+{% doc %}
+  An expandable artist image with nested Text blocks for quote and attribution.
+  @example Rendered through Wind Swiper's dynamic blocks.
+{% enddoc %}
+{%- capture caption_content -%}
+  {%- content_for 'blocks' -%}
+{%- endcapture -%}
+{% liquid
+  assign image = block.settings.image
+  assign fallback_label = 'joyo_wind_swiper.item' | t
+  assign label = block.settings.author | default: image.alt | default: fallback_label
+%}
+<details class="wind-swiper__slide" name="WindSwiper-{{ section.id }}" {{ block.shopify_attributes }}>
+  <summary class="wind-swiper__trigger">
+    <span class="visually-hidden">{{ label | escape }}</span>
+    {% if image != blank %}
+      {{ image | image_url: width: 2000 | image_tag: widths: '320, 480, 640, 800, 1000, 1400, 2000', sizes: '(min-width: 750px) 55vw, 80vw', loading: 'lazy', class: 'wind-swiper__image', alt: '' }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'wind-swiper__image wind-swiper__placeholder' }}
+    {% endif %}
+  </summary>
+  {% if caption_content != blank or block.settings.quote != blank or block.settings.author != blank %}
+    <div class="wind-swiper__caption">
+      {% if block.blocks.size > 0 %}
+        {{ caption_content }}
+      {% else %}
+        {% comment %} Preserve saved slides until their copy is moved into Text children. {% endcomment %}
+        {% if block.settings.quote != blank %}<blockquote class="wind-swiper__quote">{{ block.settings.quote | escape }}</blockquote>{% endif %}
+        {% if block.settings.author != blank %}<p class="wind-swiper__author">{{ block.settings.author | escape }}</p>{% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+</details>
+{% schema %}
+{
+  "name": "t:joyo_wind_swiper.item",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "text"
+    }
+  ],
+  "settings": [
+    {"type":"image_picker","id":"image","label":"t:settings.image"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_wind_swiper.item",
+      "blocks": {
+        "quote": {
+          "type": "text",
+          "settings": {
+            "text": "<p><strong>Quote</strong></p>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-24)",
+            "line_height": "custom",
+            "line_height_custom": "1.333333",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "#ffffff",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          }
+        },
+        "author": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Artist name</p>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-16)",
+            "line_height": "custom",
+            "line_height_custom": "1.5",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "#ff8c43",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          }
+        }
+      },
+      "block_order": [
+        "quote",
+        "author"
+      ]
+    }
+  ]
+}
+{% endschema %}

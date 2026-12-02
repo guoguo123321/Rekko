@@ -1,0 +1,187 @@
+<div
+  class="slide-data-show spacing-style"
+  style="{% render 'slideshow-block-padding', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .slide-data-show {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px var(--mp-tlbr-48);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media screen and (max-width: 749px) {
+    .slide-data-show {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      justify-items: start;
+      gap: 20px var(--mp-tlbr-48);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Data show",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_slide-data-block"
+    }
+  ],
+  "settings": [
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0}
+  ],
+  "presets": [
+    {
+      "name": "Data show",
+      "blocks": [
+        {
+          "type": "_slide-data-block",
+          "blocks": [
+            {
+              "type": "_heading",
+              "settings": {
+                "text": "<p><strong>360°</strong></p>",
+                "width": "fit-content",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.2",
+                "text_color": "#ffffff"
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Smart Tracking</p>",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#ffffff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_slide-data-block",
+          "blocks": [
+            {
+              "type": "_heading",
+              "settings": {
+                "text": "<p><strong>4K</strong></p>",
+                "width": "fit-content",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.2",
+                "text_color": "#ffffff"
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Ultra HD</p>",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#ffffff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_slide-data-block",
+          "blocks": [
+            {
+              "type": "_heading",
+              "settings": {
+                "text": "<p><strong>8h</strong></p>",
+                "width": "fit-content",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.2",
+                "text_color": "#ffffff"
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Battery Life</p>",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#ffffff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_slide-data-block",
+          "blocks": [
+            {
+              "type": "_heading",
+              "settings": {
+                "text": "<p><strong>590g</strong></p>",
+                "width": "fit-content",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.2",
+                "text_color": "#ffffff"
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Ultra Lightweight</p>",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#ffffff"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

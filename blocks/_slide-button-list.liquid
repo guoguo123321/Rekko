@@ -1,0 +1,71 @@
+{% liquid
+  assign button_list_gap = block.settings.gap | default: '12' | strip
+  assign gap_suffix = button_list_gap | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' | remove: '+'
+  if gap_suffix == blank
+    assign button_list_gap = button_list_gap | times: 1.0 | at_least: 0 | append: 'px'
+  elsif button_list_gap contains ';' or button_list_gap contains '{' or button_list_gap contains '}' or button_list_gap contains '<' or button_list_gap contains '>'
+    assign button_list_gap = '12px'
+  endif
+%}
+<div
+  class="slide-button-list spacing-style"
+  style="{% render 'slideshow-block-padding', settings: block.settings %} --slide-button-list-gap: {{ button_list_gap | escape }};"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .slide-button-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--slide-button-list-gap);
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .slide-button-list.spacing-style {
+      padding-block: calc(var(--slide-padding-top-mobile) + var(--section-top-offset, 0px))
+        var(--slide-padding-bottom-mobile);
+      padding-inline: var(--slide-padding-left-mobile)
+        var(--slide-padding-right-mobile);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Button List",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "button"
+    }
+  ],
+  "settings": [
+    {"type":"text","id":"gap","label":"t:settings.gap","default":"12","info":"Examples: 12, 12px, 1rem, var(--gap-33), clamp(12px, 2vw, 24px)"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0}
+  ],
+  "presets": [
+    {
+      "name": "Button List",
+      "blocks": [
+        {
+          "type": "button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

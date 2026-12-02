@@ -1,0 +1,23 @@
+{% doc %}
+  Comma-separated category navigation for the Download Center item grid.
+  @example Enter Effects,Amps,Audio,Tuners, and match each Item category.
+{% enddoc %}
+{% assign categories = block.settings.categories | replace: '，', ',' | split: ',' %}
+<div class="download-center__categories" data-download-categories role="group" aria-label="{{ 'joyo_download_center.categories' | t | escape }}" hidden {{ block.shopify_attributes }}>
+  {% for category in categories %}
+    {% assign label = category | strip %}
+    {% if label != blank %}
+      <button type="button" class="download-center__category" data-download-category="{{ label | downcase | escape }}" aria-pressed="false" aria-controls="DownloadCenterGrid-{{ section.id }}" on:click="/selectCategory">{{ label | escape }}</button>
+    {% endif %}
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name":"t:joyo_download_center.categories",
+  "tag":null,
+  "settings":[
+    {"type":"text","id":"categories","label":"t:joyo_download_center.categories","info":"t:joyo_download_center.categories_info","default":"Effects,Amps,Audio,Tuners,"}
+  ]
+}
+{% endschema %}

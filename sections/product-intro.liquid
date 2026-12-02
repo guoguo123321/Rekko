@@ -1,0 +1,556 @@
+{% comment %}
+  Product Intro reuses Shipping layout, media and text blocks; styles are configured in JSON.
+  @example Add Product Intro in the theme editor; edit the five feature blocks.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'image-swiper.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign carousel_id = 'ProductIntro-' | append: section.id
+  assign devices = 'dk,tb,mb' | split: ','
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<image-swiper-component
+  class="product-intro__section shipping__section show-pagination-pc-{{ section.settings.show_pagination_pc }} show-pagination-mb-{{ section.settings.show_pagination_mb }} show-navigation-pc-{{ section.settings.show_navigation_pc }} show-navigation-mb-{{ section.settings.show_navigation_mb }} section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} shipping__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  data-loop="{{ section.settings.swiper_loop }}" data-centered="{{ section.settings.centered }}" data-autoplay="{{ section.settings.autoplay }}" data-speed="{{ section.settings.autoplay_speed }}"
+  style="{% render 'spacing-padding', settings: section.settings %} --image-swiper-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --image-swiper-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --image-swiper-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.' | plus: 0
+        endif
+        assign columns = columns | plus: 0
+        if columns <= 0 or columns == blank
+          case device
+            when 'dk'
+              assign columns = 4
+            when 'tb'
+              assign columns = 2
+            else
+              assign columns = 1
+          endcase
+        endif
+        assign columns = columns | at_least: 0.25 | at_most: 20
+      %}
+      --image-swiper-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    --product-intro-pagination-color-pc: {{ section.settings.pagination_color_pc | default: '#282828' }}; --product-intro-pagination-color-mb: {{ section.settings.pagination_color_mb | default: '#282828' }};
+    --shipping-item-background: {{ section.settings.item_background }}; --shipping-item-border-width: {% if section.settings.item_border %}{{ section.settings.item_border_width }}px{% else %}0px{% endif %}; --shipping-item-border-color: {{ section.settings.item_border_color }}; --shipping-item-radius: {{ section.settings.item_radius | default: 'var(--border-radius-24)' | escape }};"
+>
+  <div class="shipping__header">
+    {% content_for 'block', type: '_product-list-content', id: 'product-intro-header' %}
+  </div>
+  <div id="{{ carousel_id }}" class="swiper shipping__viewport" data-image-swiper tabindex="0" role="region" aria-label="{{ 'joyo_product_intro.carousel' | t | escape }}">
+    <div class="swiper-wrapper shipping__track">{% content_for 'blocks' %}</div>
+  </div>
+  {% render 'joyo-swiper-pagination' %}
+</image-swiper-component>
+
+{% schema %}
+{
+  "name": "t:joyo_product_intro.name",
+  "class": "product-intro shipping",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_shipping-slice"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color","default":"#101112"},
+    {"type":"checkbox","id":"swiper_loop","label":"t:joyo_image_swiper.swiper_loop","default":false},
+    {"type":"checkbox","id":"show_navigation_pc","label":"t:joyo_image_center_swiper.navigation_pc","default":false},
+    {"type":"checkbox","id":"show_navigation_mb","label":"t:joyo_image_center_swiper.navigation_mobile","default":false},
+    {"type":"checkbox","id":"show_pagination_pc","label":"t:settings.desktop_pagination","default":false},
+    {"type":"color","id":"pagination_color_pc","label":"t:settings.color","default":"#282828","visible_if":"{{ section.settings.show_pagination_pc }}"},
+    {"type":"checkbox","id":"show_pagination_mb","label":"t:settings.mobile_pagination","default":false},
+    {"type":"color","id":"pagination_color_mb","label":"t:settings.color","default":"#282828","visible_if":"{{ section.settings.show_pagination_mb }}"},
+    {
+      "type": "header",
+      "content": "t:joyo_image_swiper.items"
+    },
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "5",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"1.8","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.1","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {"type":"checkbox","id":"centered","label":"t:joyo_image_swiper.centered","default":false},
+    {
+      "type": "header",
+      "content": "t:joyo_logo_list.swiper_item"
+    },
+    {"type":"color","id":"item_background","label":"t:settings.background_color","default":"#101112"},
+    {"type":"checkbox","id":"item_border","label":"t:joyo_logo_list.border","default":false},
+    {"type":"range","id":"item_border_width","label":"t:settings.border_width","min":0,"max":10,"step":1,"unit":"px","default":1,"visible_if":"{{ section.settings.item_border }}"},
+    {"type":"color","id":"item_border_color","label":"t:joyo_logo_list.border_color","default":"#ececec","visible_if":"{{ section.settings.item_border }}"},
+    {"type":"text","id":"item_radius","label":"t:joyo_logo_list.border_radius","default":"0px"},
+    {
+      "type": "header",
+      "content": "t:content.navigation"
+    },
+    {"type":"checkbox","id":"autoplay","label":"t:settings.auto_rotate_slides","default":false},
+    {"type":"range","id":"autoplay_speed","label":"t:settings.speed","min":3,"max":7,"step":1,"unit":"s","default":4,"visible_if":"{{ section.settings.autoplay }}"},
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":60},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_product_intro.name",
+      "category": "t:categories.banners",
+      "settings": {
+        "layout": "container",
+        "custom_width": "1600px",
+        "background_color": "#101112",
+        "item_background": "#101112",
+        "item_border": false,
+        "item_radius": "0px",
+        "col_dk": "5",
+        "col_tb": "3",
+        "col_mb": "2",
+        "show_navigation_pc": false,
+        "show_navigation_mb": false,
+        "show_pagination_mb": false,
+        "padding-block-start": 70,
+        "padding-block-end": 60,
+        "padding_top_mobile": 30,
+        "padding_bottom_mobile": 30
+      },
+      "blocks": {
+        "product-intro-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {},
+          "block_order": []
+        },
+        "intro_1": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 44 44\" fill=\"none\" stroke=\"#fcfcfc\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M9 6h26l8 12-21 25L1 18Z\"/><path d=\"M13 17h18\" stroke=\"#ff5b02\"/></svg>",
+                "width": "44px",
+                "padding-block-end": 28,
+                "padding_bottom_mobile": 28
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>100M</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-34)",
+                "line_height": "custom",
+                "line_height_custom": "1.3529411765",
+                "text_color": "#ff5b02",
+                "padding-block-end": 6,
+                "padding_bottom_mobile": 6
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Amp Models</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.4444444444",
+                "text_color": "#fcfcfc"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "intro_2": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 44 44\" fill=\"none\" stroke=\"#fcfcfc\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"4\" y=\"5\" width=\"34\" height=\"35\" rx=\"5\"/><path d=\"m12 28 7-9 8 5 7-10\" stroke=\"#ff5b02\"/><circle cx=\"37\" cy=\"7\" r=\"4\" stroke=\"#ff5b02\"/></svg>",
+                "width": "44px",
+                "padding-block-end": 28,
+                "padding_bottom_mobile": 28
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>9</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-34)",
+                "line_height": "custom",
+                "line_height_custom": "1.3529411765",
+                "text_color": "#ff5b02",
+                "padding-block-end": 6,
+                "padding_bottom_mobile": 6
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Multi-Effects</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.4444444444",
+                "text_color": "#fcfcfc"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "intro_3": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 44 44\" fill=\"none\" stroke=\"#fcfcfc\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"22\" cy=\"22\" r=\"20\"/><path d=\"M30 18c0 6-8 15-8 15s-8-9-8-15a8 8 0 1 1 16 0Z\" stroke=\"#ff5b02\"/><circle cx=\"22\" cy=\"18\" r=\"2\" fill=\"#ff5b02\" stroke=\"none\"/></svg>",
+                "width": "44px",
+                "padding-block-end": 28,
+                "padding_bottom_mobile": 28
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>36</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-34)",
+                "line_height": "custom",
+                "line_height_custom": "1.3529411765",
+                "text_color": "#ff5b02",
+                "padding-block-end": 6,
+                "padding_bottom_mobile": 6
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Drum Rhythms</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.4444444444",
+                "text_color": "#fcfcfc"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "intro_4": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 44 44\" fill=\"none\" stroke=\"#fcfcfc\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"22\" cy=\"22\" r=\"20\"/><path d=\"M11 19v6m6-12v18m6-22v26m6-19v12m6-9v6\" stroke=\"#ff5b02\"/></svg>",
+                "width": "44px",
+                "padding-block-end": 28,
+                "padding_bottom_mobile": 28
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>30s</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-34)",
+                "line_height": "custom",
+                "line_height_custom": "1.3529411765",
+                "text_color": "#ff5b02",
+                "padding-block-end": 6,
+                "padding_bottom_mobile": 6
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Phrase Looper</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.4444444444",
+                "text_color": "#fcfcfc"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "intro_5": {
+          "type": "_shipping-slice",
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 44 44\" fill=\"none\" stroke=\"#fcfcfc\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><ellipse cx=\"22\" cy=\"22\" rx=\"10\" ry=\"23\" transform=\"rotate(45 22 22)\"/><ellipse cx=\"22\" cy=\"22\" rx=\"10\" ry=\"23\" transform=\"rotate(-45 22 22)\"/><circle cx=\"22\" cy=\"22\" r=\"4\" fill=\"#ff5b02\" stroke=\"none\"/></svg>",
+                "width": "44px",
+                "padding-block-end": 28,
+                "padding_bottom_mobile": 28
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3><strong>940g</strong></h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-34)",
+                "line_height": "custom",
+                "line_height_custom": "1.3529411765",
+                "text_color": "#ff5b02",
+                "padding-block-end": 6,
+                "padding_bottom_mobile": 6
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Ultra-Portable</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.4444444444",
+                "text_color": "#fcfcfc"
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        }
+      },
+      "block_order": [
+        "intro_1",
+        "intro_2",
+        "intro_3",
+        "intro_4",
+        "intro_5"
+      ]
+    }
+  ]
+}
+{% endschema %}

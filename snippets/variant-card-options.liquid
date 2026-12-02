@@ -1,0 +1,49 @@
+{% doc %}
+  A purchase row for each concrete product variant, with independent quantities.
+  @param {object} product_resource - Current product
+{% enddoc %}
+<div class="variant-card-options">
+  {% for card_variant in product_resource.variants %}
+    {% liquid
+      assign card_image = card_variant.featured_image | default: product_resource.featured_image
+      assign card_title = card_variant.title
+      if product_resource.has_only_default_variant
+        assign card_title = product_resource.title
+      endif
+    %}
+    <div class="variant-card">
+      <div class="variant-card__choice">
+        <span class="variant-card__image">
+          {% if card_image != blank %}
+            {{ card_image | image_url: width: 300 | image_tag: widths: '100, 150, 200, 300', sizes: '(max-width: 749px) 80px, 100px', loading: 'lazy', alt: card_title }}
+          {% else %}
+            {{ 'product-1' | placeholder_svg_tag }}
+          {% endif %}
+        </span>
+        <span class="variant-card__info">
+          <span class="variant-card__title">{{ card_title | escape }}</span>
+          <span class="variant-card__price">{{ card_variant.price | money }}</span>
+          {% unless card_variant.available %}<span class="variant-card__unavailable">{{ 'products.product.sold_out' | t }}</span>{% endunless %}
+        </span>
+      </div>
+      {% liquid
+        assign card_limit = card_variant.quantity_rule.max | default: 999999
+        if card_variant.inventory_management != blank and card_variant.inventory_policy == 'deny'
+          assign card_limit = card_limit | at_most: card_variant.inventory_quantity
+        endif
+        assign in_cart = cart | item_count_for_variant: card_variant.id
+        assign card_maximum = card_limit | minus: in_cart | at_least: 0
+        assign card_minimum = card_variant.quantity_rule.min | default: 1
+        assign card_quantity = 0
+        if card_variant.id == product_resource.selected_or_first_available_variant.id and card_variant.available and card_maximum >= card_minimum
+          assign card_quantity = card_minimum
+        endif
+      %}
+      <variant-card-quantity class="variant-card__quantity" data-product-id="{{ product_resource.id }}" data-variant-id="{{ card_variant.id }}" data-price="{{ card_variant.price }}" data-minimum="{{ card_minimum }}" data-step="{{ card_variant.quantity_rule.increment | default: 1 }}" data-limit="{{ card_limit }}" data-maximum="{{ card_maximum }}" data-available="{{ card_variant.available }}" data-add-label="{{ 'products.product.add_to_cart' | t | escape }}">
+        <button type="button" data-action="minus" aria-label="{{ 'accessibility.decrease_quantity' | t }}">−</button>
+        <input type="number" data-card-quantity value="{{ card_quantity }}" min="0" step="any" max="{{ card_maximum }}" inputmode="numeric" aria-label="{{ 'joyo_bought_together.quantity' | t: product: card_title | escape }}" {% unless card_variant.available %}disabled{% endunless %}>
+        <button type="button" data-action="plus" aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
+      </variant-card-quantity>
+    </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,28 @@
+{% doc %}
+  Collection banner Slide with independent desktop/mobile position CSS and Heading/Text children.
+  @example Use declarations or CSS rules with [slide] targeting this Slide's wrapper.
+{% enddoc %}
+{% liquid
+  assign slide_id = 'CollectionBanner-' | append: section.id | append: '-' | append: block.id
+%}
+{% capture collection_heading %}<h2>{{ closest.collection.title | escape }}</h2>{% endcapture %}
+{% render 'banner-slide-position', settings: block.settings, slide_id: slide_id %}
+<div id="{{ slide_id }}" class="collection-banner__container" style="--collection-banner-content-width: {{ block.settings.content_width | escape }};" {{ block.shopify_attributes }}>
+  <div class="collection-banner__content banner-slide-content">
+    {% content_for 'block', type: '_heading', id: 'heading', text: collection_heading %}
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.slide",
+  "tag": null,
+  "blocks": [{"type":"text"}],
+  "settings": [
+    {"type":"text","id":"content_width","label":"t:joyo_image_swiper.content_width","default":"1600px"},
+    {"type":"html","id":"heading_html","label":"t:joyo_hero_swiper.html_1","info":"t:joyo_hero_swiper.html_info"},
+    {"type":"html","id":"description_html","label":"t:joyo_hero_swiper.html_2","info":"t:joyo_hero_swiper.html_info"}
+  ]
+}
+{% endschema %}

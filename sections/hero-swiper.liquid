@@ -1,0 +1,627 @@
+{% comment %}
+  Hero swiper: editable Header, image/video slides and thumbnail navigation.
+  @example Add Hero swiper and choose a cover image or uploaded video on each Slide.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hero-swiper.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<hero-swiper-component class="hero-swiper__section show-pagination-pc-{{ section.settings.show_pagination_pc }} show-pagination-mb-{{ section.settings.show_pagination_mb }} show-navigation-pc-{{ section.settings.show_navigation_pc }} show-navigation-mb-{{ section.settings.show_navigation_mb }} section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} hero-swiper__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --hero-swiper-width: {{ section.settings.custom_width | escape }}; --hero-swiper-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --hero-swiper-padding-mobile: {{ section.settings.padding_bottom_mobile }}px; --hero-swiper-ratio: {{ section.settings.image_ratio }};" data-loop="{{ section.settings.swiper_loop }}" data-auto-height="{{ section.settings.image_ratio }}">
+  <div class="hero-swiper__header">{% content_for 'block', type: '_product-list-content', id: 'static-header' %}</div>
+  <div class="hero-swiper__stage">
+    <div id="ImageSwiper-{{ section.id }}" class="swiper hero-swiper__viewport" data-hero-swiper tabindex="0" role="region" aria-label="{{ 'joyo_hero_swiper.carousel' | t | escape }}">
+      <div class="swiper-wrapper">{% content_for 'blocks' %}</div>
+    </div>
+    <div class="hero-swiper__controls">
+    <div class="hero-swiper__play button-video-row">
+      <button type="button" class="button-video-row__toggle hero-swiper__toggle swiper-no-swiping" data-video-toggle aria-label="{{ 'accessibility.play_video' | t | escape }}" data-play-label="{{ 'accessibility.play_video' | t | escape }}" data-pause-label="{{ 'accessibility.pause_video' | t | escape }}" aria-pressed="false" hidden>
+        <svg class="button-video-row__icon" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="23" cy="23" r="22.233333" fill="#000" fill-opacity="0.5" stroke="currentColor" stroke-width="1.533333"/>
+          <path class="button-video-row__play" d="M17.5864 13.9637V32.0056L33.2131 22.9846Z" fill="currentColor"/>
+          <path class="button-video-row__pause" d="M16 14H21V32H16ZM25 14H30V32H25Z" fill="currentColor"/>
+        </svg>
+        <span class="button-video-row__label"></span>
+      </button>
+      <span class="visually-hidden" role="status" data-video-status data-error="{{ 'accessibility.joyo_video_play_error' | t | escape }}"></span>
+    </div>
+      <div class="hero-swiper__pagination" role="group" aria-label="{{ 'joyo_hero_swiper.pagination' | t | escape }}"></div>
+    </div>
+  </div>
+</hero-swiper-component>
+
+{% schema %}
+{
+  "name": "t:joyo_hero_swiper.name",
+  "class": "hero-swiper",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {"type":"_hero-swiper-slide"}
+  ],
+  "settings": [
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"full",
+      "options": [
+        {"value":"full","label":"t:options.full"},
+        {"value":"container","label":"t:joyo_image_swiper.container"},
+        {"value":"custom","label":"t:joyo_image_swiper.custom"}
+      ]
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"checkbox","id":"swiper_loop","label":"t:joyo_image_swiper.swiper_loop","default":true},
+    {"type": "checkbox","id": "show_navigation_pc","label": "Show navigation arrows (PC)","default": true},
+    {"type": "checkbox","id": "show_navigation_mb","label": "Show navigation arrows (Mobile)","default": true},
+    {"type": "checkbox","id": "show_pagination_pc","label": "t:settings.desktop_pagination","default": true},
+    {"type": "checkbox","id": "show_pagination_mb","label": "t:settings.mobile_pagination","default": true},
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:joyo_image_swiper.ratio",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:options.auto"
+        },
+        {
+          "value": "2.5",
+          "label": "5:2"
+        },
+        {
+          "value": "1.7777778",
+          "label": "16:9"
+        },
+        {
+          "value": "1.25",
+          "label": "5:4"
+        }
+      ]
+    },
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_hero_swiper.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "custom",
+            "custom_width": "1600px",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 48,
+            "padding-inline-end": 48,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 20,
+            "padding_right_mobile": 20
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Shop by Category</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              },
+              "blocks": {}
+            },
+            "direction_buttons": {"type":"carousel-direction-buttons","settings":{},"blocks":{}}
+          },
+          "block_order": [
+            "heading",
+            "direction_buttons"
+          ]
+        },
+        "hero_slide_1": {
+          "type": "_hero-swiper-slide",
+          "settings": {
+            "media_type": "image",
+            "heading_html": "",
+            "description_html": "",
+            "video_label": "Watch Video",
+            "content_width": "1600px"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "name": "t:names.heading",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<h3 style=\"font-weight:700\">Acoustic Amps</h3>",
+                "font": "var(--font-heading--family)",
+                "font_size_custom": "var(--font-36)",
+                "line_height_custom": "0.8888889",
+                "padding-block-end": 18,
+                "padding_bottom_mobile": 18
+              },
+              "blocks": {}
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<p style=\"font-weight:500\">Multifunctional Live Streaming<br>Amps/Acoustic Amps/Practice Amps</p>",
+                "font": "var(--font-body--family)",
+                "font_size_custom": "var(--font-18)",
+                "line_height_custom": "1.4444444",
+                "width": "fit-content"
+              },
+              "blocks": {}
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/all",
+                "open_in_new_tab": false,
+                "style_class": "button-custom",
+                "custom_button_background": "#ff5b02",
+                "custom_button_text": "#ffffff",
+                "custom_button_border": "#ff5b02",
+                "link_text_color": "",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "clamp(14px,1.1764705vw,16px)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "enable_custom_padding": true,
+                "padding-block-start": 18,
+                "padding-block-end": 18,
+                "padding-inline-start": 46,
+                "padding-inline-end": 46,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 10,
+                "padding_left_mobile": 24,
+                "padding_right_mobile": 24
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
+        },
+        "hero_slide_2": {
+          "type": "_hero-swiper-slide",
+          "settings": {
+            "media_type": "image",
+            "heading_html": "",
+            "description_html": "",
+            "video_label": "Watch Video",
+            "content_width": "1600px"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "name": "t:names.heading",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<h3 style=\"font-weight:700\">Guitar Amps</h3>",
+                "font": "var(--font-heading--family)",
+                "font_size_custom": "var(--font-36)",
+                "line_height_custom": "0.8888889",
+                "padding-block-end": 18,
+                "padding_bottom_mobile": 18
+              },
+              "blocks": {}
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<p style=\"font-weight:500\">Multifunctional Live Streaming<br>Amps/Acoustic Amps/Practice Amps</p>",
+                "font": "var(--font-body--family)",
+                "font_size_custom": "var(--font-18)",
+                "line_height_custom": "1.4444444",
+                "width": "fit-content"
+              },
+              "blocks": {}
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/all",
+                "open_in_new_tab": false,
+                "style_class": "button-custom",
+                "custom_button_background": "#ff5b02",
+                "custom_button_text": "#ffffff",
+                "custom_button_border": "#ff5b02",
+                "link_text_color": "",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "clamp(14px,1.1764705vw,16px)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "enable_custom_padding": true,
+                "padding-block-start": 18,
+                "padding-block-end": 18,
+                "padding-inline-start": 46,
+                "padding-inline-end": 46,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 10,
+                "padding_left_mobile": 24,
+                "padding_right_mobile": 24
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
+        },
+        "hero_slide_3": {
+          "type": "_hero-swiper-slide",
+          "settings": {
+            "media_type": "image",
+            "heading_html": "",
+            "description_html": "",
+            "video_label": "Watch Video",
+            "content_width": "1600px"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "name": "t:names.heading",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<h3 style=\"font-weight:700\">Effects Pedals</h3>",
+                "font": "var(--font-heading--family)",
+                "font_size_custom": "var(--font-36)",
+                "line_height_custom": "0.8888889",
+                "padding-block-end": 18,
+                "padding_bottom_mobile": 18
+              },
+              "blocks": {}
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<p style=\"font-weight:500\">Multifunctional Live Streaming<br>Amps/Acoustic Amps/Practice Amps</p>",
+                "font": "var(--font-body--family)",
+                "font_size_custom": "var(--font-18)",
+                "line_height_custom": "1.4444444",
+                "width": "fit-content"
+              },
+              "blocks": {}
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/all",
+                "open_in_new_tab": false,
+                "style_class": "button-custom",
+                "custom_button_background": "#ff5b02",
+                "custom_button_text": "#ffffff",
+                "custom_button_border": "#ff5b02",
+                "link_text_color": "",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "clamp(14px,1.1764705vw,16px)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "enable_custom_padding": true,
+                "padding-block-start": 18,
+                "padding-block-end": 18,
+                "padding-inline-start": 46,
+                "padding-inline-end": 46,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 10,
+                "padding_left_mobile": 24,
+                "padding_right_mobile": 24
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
+        },
+        "hero_slide_4": {
+          "type": "_hero-swiper-slide",
+          "settings": {
+            "media_type": "image",
+            "heading_html": "",
+            "description_html": "",
+            "video_label": "Watch Video",
+            "content_width": "1600px"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "name": "t:names.heading",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<h3 style=\"font-weight:700\">Practice Amps</h3>",
+                "font": "var(--font-heading--family)",
+                "font_size_custom": "var(--font-36)",
+                "line_height_custom": "0.8888889",
+                "padding-block-end": 18,
+                "padding_bottom_mobile": 18
+              },
+              "blocks": {}
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<p style=\"font-weight:500\">Multifunctional Live Streaming<br>Amps/Acoustic Amps/Practice Amps</p>",
+                "font": "var(--font-body--family)",
+                "font_size_custom": "var(--font-18)",
+                "line_height_custom": "1.4444444",
+                "width": "fit-content"
+              },
+              "blocks": {}
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/all",
+                "open_in_new_tab": false,
+                "style_class": "button-custom",
+                "custom_button_background": "#ff5b02",
+                "custom_button_text": "#ffffff",
+                "custom_button_border": "#ff5b02",
+                "link_text_color": "",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "clamp(14px,1.1764705vw,16px)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "enable_custom_padding": true,
+                "padding-block-start": 18,
+                "padding-block-end": 18,
+                "padding-inline-start": 46,
+                "padding-inline-end": 46,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 10,
+                "padding_left_mobile": 24,
+                "padding_right_mobile": 24
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
+        },
+        "hero_slide_5": {
+          "type": "_hero-swiper-slide",
+          "settings": {
+            "media_type": "image",
+            "heading_html": "",
+            "description_html": "",
+            "video_label": "Watch Video",
+            "content_width": "1600px"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "name": "t:names.heading",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<h3 style=\"font-weight:700\">Accessories</h3>",
+                "font": "var(--font-heading--family)",
+                "font_size_custom": "var(--font-36)",
+                "line_height_custom": "0.8888889",
+                "padding-block-end": 18,
+                "padding_bottom_mobile": 18
+              },
+              "blocks": {}
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "type_preset": "custom",
+                "font_size": "custom",
+                "line_height": "custom",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "max_width": "none",
+                "alignment": "left",
+                "text": "<p style=\"font-weight:500\">Multifunctional Live Streaming<br>Amps/Acoustic Amps/Practice Amps</p>",
+                "font": "var(--font-body--family)",
+                "font_size_custom": "var(--font-18)",
+                "line_height_custom": "1.4444444",
+                "width": "fit-content"
+              },
+              "blocks": {}
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/all",
+                "open_in_new_tab": false,
+                "style_class": "button-custom",
+                "custom_button_background": "#ff5b02",
+                "custom_button_text": "#ffffff",
+                "custom_button_border": "#ff5b02",
+                "link_text_color": "",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "clamp(14px,1.1764705vw,16px)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "enable_custom_padding": true,
+                "padding-block-start": 18,
+                "padding-block-end": 18,
+                "padding-inline-start": 46,
+                "padding-inline-end": 46,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 10,
+                "padding_left_mobile": 24,
+                "padding_right_mobile": 24
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
+        }
+      },
+      "block_order": [
+        "hero_slide_1",
+        "hero_slide_2",
+        "hero_slide_3",
+        "hero_slide_4",
+        "hero_slide_5"
+      ],
+      "settings": {
+        "image_ratio": "auto",
+        "padding_top_mobile": 0
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,326 @@
+{% comment %}
+  Category collections with an editable Header and shared product card.
+  @example Add Category and select collections in the Collections child block.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'category.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign devices = 'dk,tb,mb' | split: ','
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<category-component
+  class="category__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} category__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  
+  style="{% render 'spacing-padding', settings: section.settings %} --category-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --category-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --category-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.' | plus: 0
+        endif
+        assign columns = columns | plus: 0
+        if columns <= 0 or columns == blank
+          case device
+            when 'dk'
+              assign columns = 4
+            when 'tb'
+              assign columns = 2
+            else
+              assign columns = 1
+          endcase
+        endif
+        assign columns = columns | at_least: 0.25 | at_most: 20
+      %}
+      --category-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    "
+>
+  <div class="category__header">
+    {% content_for 'block', type: '_category-header', id: 'static-header' %}
+  </div>
+  {% content_for 'block', type: '_category-collections', id: 'collections' %}
+</category-component>
+
+{% schema %}
+{
+  "name": "t:joyo_category.name",
+  "class": "category",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {
+      "type": "header",
+      "content": "t:joyo_image_swiper.items"
+    },
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "4",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"1.8","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "custom",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.15","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_category.name",
+      "category": "t:categories.products",
+      "blocks": {
+        "static-header": {
+          "type": "_category-header",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 24,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 20,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Shop by Category</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "collections": {
+          "type": "_category-collections",
+          "static": true,
+          "blocks": {
+            "card": {
+              "type": "_category-card",
+              "static": true,
+              "blocks": {
+                "image": {
+                  "type": "_category-image",
+                  "static": true
+                },
+                "brand": {
+                  "type": "_category-metafield",
+                  "settings": {
+                    "metafield_key": "custom.brand",
+                    "type_preset": "custom",
+                    "font": "var(--font-body--family)",
+                    "font_size": "0.75rem",
+                    "line_height": "custom",
+                    "line_height_custom": "1.5",
+                    "text_color": "#8C8C96",
+                    "width": "100%",
+                    "max_width": "none"
+                  }
+                },
+                "title": {
+                  "type": "_category-title",
+                  "settings": {
+                    "type_preset": "custom",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1.5rem",
+                    "line_height": "custom",
+                    "line_height_custom": "1.25",
+                    "text_color": "#181818",
+                    "width": "100%",
+                    "max_width": "none"
+                  }
+                },
+                "description": {
+                  "type": "_category-metafield",
+                  "settings": {
+                    "metafield_key": "custom.short_description",
+                    "type_preset": "custom",
+                    "font": "var(--font-body--family)",
+                    "font_size": "0.75rem",
+                    "line_height": "custom",
+                    "line_height_custom": "1.5",
+                    "text_color": "#626264",
+                    "width": "100%",
+                    "max_width": "none"
+                  }
+                },
+                "price": {
+                  "type": "_category-price",
+                  "settings": {
+                    "type_preset": "custom",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "custom",
+                    "line_height_custom": "1.5",
+                    "text_color": "#181818",
+                    "width": "100%",
+                    "max_width": "none"
+                  }
+                }
+              },
+              "block_order": [
+                "brand",
+                "title",
+                "description",
+                "price"
+              ]
+            }
+          },
+          "settings": {}
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

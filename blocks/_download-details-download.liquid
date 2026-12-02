@@ -1,0 +1,52 @@
+{% doc %}
+  Download Details editable download resources.
+  @example Used by the Download Details section.
+{% enddoc %}
+<div class="download-details__download" {{ block.shopify_attributes }}>
+                <div class="download-details__icon" aria-hidden="true">
+                  {% if block.settings.icon_image != blank %}
+                    {{ block.settings.icon_image | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '48px', loading: 'lazy', alt: '' }}
+                  {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" focusable="false">
+                      {% case block.settings.icon %}
+                        {% when 'windows' %}<path d="M4 9l17-2v16H4V9Zm20-2 20-3v19H24V7ZM4 26h17v16L4 40V26Zm20 0h20v19l-20-3V26Z" fill="currentColor"/>
+                        {% when 'mac' %}<rect x="5" y="5" width="38" height="38" rx="3" stroke="currentColor" stroke-width="2"/><path d="m26 6-6 20h7v16M13 29q11 9 23-1M15 13v4m19-4v4" stroke="currentColor" stroke-width="2"/>
+                        {% else %}<path d="M10 4h19l9 10v30H10V4Zm18 0v11h10" stroke="currentColor" stroke-width="2"/><rect x="4" y="22" width="40" height="15" rx="2" fill="var(--color-background)" stroke="currentColor" stroke-width="2"/><path d="M12 33v-7h3a2 2 0 0 1 0 4h-3m10-4v7h2c4 0 4-7 0-7h-2Zm10 7v-7h5m-5 3h4" stroke="currentColor" stroke-width="1.5"/>
+                      {% endcase %}
+                    </svg>
+                  {% endif %}
+                </div>
+                <div class="download-details__file">
+                  <p class="download-details__file-title">{{ block.settings.title | escape }}</p>
+                  {% if block.settings.link != blank %}
+                    <a class="download-details__link" href="{{ block.settings.link | escape }}"{% if block.settings.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}><span class="download-details__link-label">{{ block.settings.label | default: block.settings.title | escape }}<span aria-hidden="true">&gt;</span></span><span class="visually-hidden"> — {{ block.settings.title | escape }}</span></a>
+                  {% endif %}
+                </div>
+              </div>
+{% schema %}
+{
+  "name": "t:joyo_download_details.download",
+  "tag": null,
+  "settings": [
+    {"type":"text","id":"title","label":"t:settings.heading","default":"User Manual"},
+    {"type":"url","id":"link","label":"t:settings.link"},
+    {"type":"text","id":"label","label":"t:joyo_download_details.link_label","default":"Download"},
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "t:joyo_download_details.icon",
+      "default": "pdf",
+      "options": [
+        {"value":"pdf","label":"t:joyo_download_details.pdf"},
+        {"value":"windows","label":"t:joyo_download_details.windows"},
+        {"value":"mac","label":"t:joyo_download_details.mac"}
+      ]
+    },
+    {"type":"image_picker","id":"icon_image","label":"t:joyo_download_details.icon_image"},
+    {"type":"checkbox","id":"new_tab","label":"t:joyo_download_details.new_tab","default":true}
+  ],
+  "presets": [
+    {"name":"t:joyo_download_details.download"}
+  ]
+}
+{% endschema %}

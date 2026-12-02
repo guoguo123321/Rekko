@@ -1,0 +1,159 @@
+{% doc %}
+  Accessories from custom.together. Selected quantities join the main Add to cart request.
+  @example Add Bought Together after Variant picker; populate the product reference list.
+{% enddoc %}
+{% liquid
+  assign main_product = closest.product | default: product
+  assign accessories = main_product.metafields.custom.together.value
+%}
+{% if accessories != blank or request.design_mode %}
+  <script src="{{ 'bought-together.js' | asset_url }}" type="module"></script>
+  <bought-together-component class="bought-together" data-product-id="{{ main_product.id }}" style="{% render 'responsive-padding-style', settings: block.settings %}" {{ block.shopify_attributes }}>
+    <div class="bought-together__products">
+      {% for accessory in accessories %}
+        {% if accessory.id == main_product.id %}{% continue %}{% endif %}
+        {% assign selected_variant = accessory.selected_or_first_available_variant %}
+        <div class="bought-together__item" data-accessory>
+          <a class="bought-together__image" href="{{ accessory.url }}">
+            {% if accessory.featured_image != blank %}
+              {{ accessory.featured_image | image_url: width: 240 | image_tag: widths: '80, 120, 180, 240', sizes: 'clamp(72px, 8.333333vw, 100px)', loading: 'lazy', alt: accessory.title }}
+            {% else %}{{ 'product-1' | placeholder_svg_tag }}{% endif %}
+          </a>
+          <div class="bought-together__info">
+            <a class="bought-together__title" href="{{ accessory.url }}">{{ accessory.title | escape }}</a>
+            <label class="visually-hidden" for="BoughtTogetherVariant-{{ block.id }}-{{ forloop.index }}">{{ 'joyo_bought_together.variant' | t: product: accessory.title }}</label>
+            <div class="bought-together__variant-wrap{% if accessory.has_only_default_variant %} visually-hidden{% endif %}">
+            <select id="BoughtTogetherVariant-{{ block.id }}-{{ forloop.index }}" class="bought-together__variant" data-variant on:change="/changeVariant" {% if accessory.has_only_default_variant %}tabindex="-1" aria-hidden="true"{% endif %}>
+              {% for variant in accessory.variants %}
+                {% liquid
+                  assign maximum = variant.quantity_rule.max | default: 9999
+                  assign in_cart = cart | item_count_for_variant: variant.id
+                  assign maximum = maximum | minus: in_cart | at_least: 0
+                  if variant.inventory_management != blank and variant.inventory_policy == 'deny'
+                    assign stock = variant.inventory_quantity | minus: in_cart | at_least: 0
+                    assign maximum = maximum | at_most: stock
+                  endif
+                  assign minimum = variant.quantity_rule.min | default: 1
+                %}
+                <option value="{{ variant.id }}" data-min="{{ minimum }}" data-step="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{{ maximum }}" data-price="{{ variant.price | money | escape }}" data-price-cents="{{ variant.price }}" {% if variant.id == selected_variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %} {% if maximum < minimum %}disabled{% endif %}>{{ variant.title | escape }}{% unless variant.available %} — {{ 'products.product.sold_out' | t }}{% endunless %}</option>
+              {% endfor %}
+            </select>
+            <svg class="bought-together__variant-arrow" width="8" height="6" viewBox="0 0 12 8" fill="none" aria-hidden="true" focusable="false"><path d="m.75.75 5.25 5.25L11.25.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="bought-together__price" data-price-display>{{ selected_variant.price | money }}</p>
+            {% unless accessory.available %}<p class="bought-together__unavailable">{{ 'products.product.sold_out' | t }}</p>{% endunless %}
+          <div class="bought-together__quantity">
+            <button type="button" class="bought-together__minus" data-adjust="-1" on:click="/adjust" aria-label="{{ 'joyo_bought_together.decrease' | t: product: accessory.title | escape }}" disabled>−</button>
+            <input type="number" data-quantity value="0" min="0" step="1" inputmode="numeric" on:change="/changeQuantity" aria-label="{{ 'joyo_bought_together.quantity' | t: product: accessory.title | escape }}" {% unless selected_variant.available %}disabled{% endunless %}>
+            <button type="button" data-adjust="1" on:click="/adjust" aria-label="{{ 'joyo_bought_together.increase' | t: product: accessory.title | escape }}" {% unless selected_variant.available %}disabled{% endunless %}>+</button>
+          </div>
+          </div>
+        </div>
+      {% else %}
+        {% if request.design_mode %}<p>{{ 'joyo_bought_together.empty' | t }}</p>{% endif %}
+      {% endfor %}
+    </div>
+  </bought-together-component>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:joyo_bought_together.name",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_bought_together.name"
+    }
+  ]
+}
+{% endschema %}

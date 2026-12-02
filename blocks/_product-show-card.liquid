@@ -1,0 +1,30 @@
+{% doc %}
+  Shared card template repeated for collection products. Image sits above the padded editable text area.
+  @example Category collections passes closest.product for each product.
+{% enddoc %}
+<article class="category__card" {{ block.shopify_attributes }}>
+  {% content_for 'block', type: '_category-image', id: 'image', closest.product: closest.product %}
+  <div class="category__info">{% content_for 'blocks', closest.product: closest.product %}</div>
+</article>
+
+
+{% schema %}
+{
+  "name": "t:joyo_category.card",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_category-metafield"
+    },
+    {
+      "type": "_category-title"
+    },
+    {
+      "type": "_category-price"
+    },
+    {
+      "type": "text"
+    }
+  ]
+}
+{% endschema %}

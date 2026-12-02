@@ -1,0 +1,109 @@
+{% doc %}
+  A Connect Slice with independently editable Image, Heading, Text and Button children.
+  @example Add a Slice to Connect swiper and configure its banner and destination.
+{% enddoc %}
+<article class="swiper-slide connect-swiper__slice" style="--connect-swiper-image-ratio: {{ block.settings.image_ratio | default: '3.25' | escape }};" {{ block.shopify_attributes }}>
+  <div class="connect-swiper__card"{% if block.settings.background_color != blank %} style="background-color: {{ block.settings.background_color }};"{% endif %}>{% content_for 'blocks' %}</div>
+</article>
+{% schema %}
+{
+  "name": "t:joyo_connect_swiper.slice",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "image"
+    },
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "button"
+    }
+  ],
+  "settings": [
+    {"type":"text","id":"image_ratio","label":"t:joyo_image_swiper.ratio","default":"3.25"},
+    {"type":"color","id":"background_color","label":"t:settings.background"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_connect_swiper.slice",
+      "blocks": {
+        "image": {
+          "type": "image",
+          "settings": {
+            "image_ratio": "adapt",
+            "width": "fill",
+            "width_mobile": "fill",
+            "height": "fill"
+          }
+        },
+        "heading": {
+          "type": "_heading",
+          "settings": {
+            "text": "<h3><strong>Artists &amp; Community</strong></h3>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-heading--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-24)",
+            "line_height": "custom",
+            "line_height_custom": "1.25",
+            "text_color": "#171932"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The classic Vintage / Iron Man series of pedals makes a stunning appearance, marking JOYO's entry.</p>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-16)",
+            "line_height": "custom",
+            "line_height_custom": "1.5",
+            "text_color": "#444444"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Meet Our Artists",
+            "style_class": "button-custom",
+            "custom_button_background": "#f56624",
+            "custom_button_text": "#ffffff",
+            "custom_button_border": "#f56624",
+            "enable_custom_padding": true,
+            "padding-block-start": 12,
+            "padding-block-end": 12,
+            "padding-inline-start": 16,
+            "padding-inline-end": 16,
+            "padding_top_mobile": 12,
+            "padding_bottom_mobile": 12,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "type_preset": "custom",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-14)",
+            "line_height": "custom",
+            "line_height_custom": "1.5"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "heading",
+        "text",
+        "button"
+      ]
+    }
+  ]
+}
+{% endschema %}

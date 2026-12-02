@@ -1,0 +1,22 @@
+{% doc %}
+  Comma-separated Contact Center category buttons; whitespace and case are ignored for matching.
+  @example Static categories block in Contact Center.
+{% enddoc %}
+{% assign categories = block.settings.categories | replace: '，', ',' | split: ',' %}
+<div class="contact-center__categories" role="group" aria-label="{{ 'joyo_contact_center.channels' | t | escape }}" {{ block.shopify_attributes }}>
+  {% for category in categories %}
+    {% assign label = category | strip %}
+    {% if label != blank %}
+      <button type="button" class="contact-center__category" data-contact-category="{{ label | downcase | escape }}" aria-pressed="false" aria-controls="ContactCenterContent-{{ section.id }}" on:click="/selectCategory">{{ label | escape }}</button>
+    {% endif %}
+  {% endfor %}
+</div>
+{% schema %}
+{
+  "name": "t:joyo_contact_center.categories",
+  "tag": null,
+  "settings": [
+    {"type":"text","id":"categories","label":"t:joyo_contact_center.categories","info":"t:joyo_contact_center.categories_info","default":"Official Website, Amazon, Local Offline Store"}
+  ]
+}
+{% endschema %}

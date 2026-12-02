@@ -1,0 +1,189 @@
+{% comment %}
+  Download Details: static product image, specifications and downloadable resources.
+  @example Add above the Video section on the Downloads template.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign card_id = 'DownloadDetails-' | append: section.id
+  render 'contrast-override', background_color: section.settings.card_background, section_id: card_id
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+%}
+{% if section.settings.visible_on_page == blank or section.settings.visible_on_page.id == page.id %}
+<div class="section-background"></div>
+<div class="download-details__section section section--{{ section_width }}{% if section.settings.layout == 'custom' %} download-details__section--custom{% endif %}" style="--download-details-width:{{ section.settings.custom_width | escape }}; --download-details-top:{{ section.settings.padding_top }}px; --download-details-bottom:{{ section.settings.padding_bottom }}px; --download-details-top-tablet:{{ section.settings.padding_top_tablet }}px; --download-details-bottom-tablet:{{ section.settings.padding_bottom_tablet }}px; --download-details-top-mobile:{{ section.settings.padding_top_mobile }}px; --download-details-bottom-mobile:{{ section.settings.padding_bottom_mobile }}px; --download-details-radius:{{ section.settings.corner_radius }}px;">
+  <div class="download-details__inner">
+    <div class="download-details__header">
+      {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+    </div>
+    <div class="download-details__card color-custom-{{ card_id }}">
+      <div class="download-details__media">
+        {% if section.settings.image != blank %}
+          {% assign image_alt = section.settings.image.alt | default: section.settings.title %}
+          {{ section.settings.image | image_url: width: 2000 | image_tag: widths: '375, 550, 750, 1000, 1500, 2000', sizes: '(min-width: 750px) 45vw, 100vw', loading: loading, alt: image_alt, class: 'download-details__image' }}
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'download-details__image' }}
+        {% endif %}
+      </div>
+      <div class="download-details__content">
+        {% if section.settings.title != blank %}<h3 class="download-details__title">{{ section.settings.title | escape }}</h3>{% endif %}
+        {% if section.settings.description != blank %}<div class="download-details__description rte">{{ section.settings.description }}</div>{% endif %}
+        {% content_for 'block', type: '_download-details-specifications', id: 'static-specifications' %}
+        {% content_for 'block', type: '_download-details-downloads', id: 'static-downloads' %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% schema %}
+{
+  "name": "t:joyo_download_details.name",
+  "class": "download-details",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {"type":"page","id":"visible_on_page","label":"t:joyo_download_details.visible_on_page","info":"t:joyo_download_details.visible_on_page_info"},
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "default": "container",
+      "options": [
+        {"value":"full","label":"t:options.full"},
+        {"value":"container","label":"t:joyo_image_swiper.container"},
+        {"value":"custom","label":"t:joyo_image_swiper.custom"}
+      ]
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:joyo_image_swiper.content_width",
+      "default": "1600px",
+      "visible_if": "{{ section.settings.layout == 'custom' }}"
+    },
+    {"type":"image_picker","id":"image","label":"t:settings.image"},
+    {"type":"text","id":"title","label":"t:joyo_download_details.product_name","default":"JOYO"},
+    {"type":"richtext","id":"description","label":"t:settings.text"},
+    {"type":"color","id":"card_background","label":"t:joyo_download_details.card_background","default":"#f6f6f6"},
+    {"type":"range","id":"corner_radius","label":"t:joyo_download_details.corner_radius","min":0,"max":60,"step":1,"unit":"px","default":12},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding_top","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding_bottom","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:joyo_download_details.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_download_details.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {"content_direction":"row","vertical_on_mobile":false,"horizontal_alignment":"space-between","vertical_alignment":"flex-end","align_baseline":true,"horizontal_alignment_flex_direction_column":"flex-start","vertical_alignment_flex_direction_column":"center","gap":12,"width":"fill","custom_width":"100%","width_mobile":"fill","custom_width_mobile":"100%","height":"fit","custom_height":"100%","background_media":"none","video_position":"cover","background_image_position":"cover","border":"none","border_width":1,"border_opacity":100,"border_radius":0,"padding-block-start":0,"padding-block-end":60,"padding-inline-start":0,"padding-inline-end":0,"padding_top_mobile":0,"padding_bottom_mobile":30,"padding_left_mobile":0,"padding_right_mobile":0},
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {"text":"<h2>Download Details</h2>","type_preset":"h2","width":"100%"}
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "static-specifications": {
+          "type": "_download-details-specifications",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "specification_1": {
+              "type": "_download-details-specification",
+              "settings": {},
+              "blocks": {
+                "title": {
+                  "type": "text",
+                  "settings": {"text":"<h4><strong>Specifications</strong></h4>","width":"100%","max_width":"none","alignment":"left","type_preset":"custom","font":"var(--font-body--family)","font_size":"custom","font_size_custom":"1.125rem","line_height":"custom","line_height_custom":"1.4","padding-block-start":0,"padding-block-end":0,"padding_top_mobile":0,"padding_bottom_mobile":0}
+                },
+                "description": {
+                  "type": "text",
+                  "settings": {"text":"","width":"100%","max_width":"none","alignment":"left","type_preset":"custom","font":"var(--font-body--family)","font_size":"custom","font_size_custom":"1rem","line_height":"custom","line_height_custom":"1.4","padding-block-start":0,"padding-block-end":0,"padding_top_mobile":0,"padding_bottom_mobile":0}
+                }
+              },
+              "block_order": [
+                "title",
+                "description"
+              ]
+            },
+            "specification_2": {
+              "type": "_download-details-specification",
+              "settings": {},
+              "blocks": {
+                "title": {
+                  "type": "text",
+                  "settings": {"text":"<h4><strong>Compatibility</strong></h4>","width":"100%","max_width":"none","alignment":"left","type_preset":"custom","font":"var(--font-body--family)","font_size":"custom","font_size_custom":"1.125rem","line_height":"custom","line_height_custom":"1.4","padding-block-start":0,"padding-block-end":0,"padding_top_mobile":0,"padding_bottom_mobile":0}
+                },
+                "description": {
+                  "type": "text",
+                  "settings": {"text":"","width":"100%","max_width":"none","alignment":"left","type_preset":"custom","font":"var(--font-body--family)","font_size":"custom","font_size_custom":"1rem","line_height":"custom","line_height_custom":"1.4","padding-block-start":0,"padding-block-end":0,"padding_top_mobile":0,"padding_bottom_mobile":0}
+                }
+              },
+              "block_order": [
+                "title",
+                "description"
+              ]
+            }
+          },
+          "block_order": [
+            "specification_1",
+            "specification_2"
+          ]
+        },
+        "static-downloads": {
+          "type": "_download-details-downloads",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "download_3": {
+              "type": "_download-details-download",
+              "settings": {"title":"User Manual","icon":"pdf"}
+            },
+            "download_4": {
+              "type": "_download-details-download",
+              "settings": {"title":"Quick Start Guide","icon":"pdf"}
+            },
+            "download_5": {
+              "type": "_download-details-download",
+              "settings": {"title":"Windows Version","icon":"windows"}
+            },
+            "download_6": {
+              "type": "_download-details-download",
+              "settings": {"title":"Mac Version","icon":"mac"}
+            }
+          },
+          "block_order": [
+            "download_3",
+            "download_4",
+            "download_5",
+            "download_6"
+          ]
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

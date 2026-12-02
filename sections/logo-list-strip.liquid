@@ -1,0 +1,175 @@
+{% comment %}
+  Logo List: editable logo cards with an optional CSS marquee and native scrolling.
+  Duplicate cards are inert; the theme editor and reduced motion use the original list only.
+  @example Add Logo List below Data backed and upload each Logo image.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign devices = 'dk,tb,mb' | split: ','
+  assign moving = section.settings.autoplay
+  if request.design_mode or section.blocks.size < 2
+    assign moving = false
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div class="logo-list-strip__section section section--{{ section_width }} spacing-style{% if section.settings.col_dk == 'width' %} logo-list-strip__section--fixed-width{% endif %}{% if moving %} logo-list-strip__section--moving{% endif %}{% if section.settings.layout == 'custom' %} logo-list-strip__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --logo-list-strip-width: {{ section.settings.custom_width | escape }}; --logo-list-strip-card-width: {{ section.settings.card_width }}px; --logo-list-strip-card-height: {{ section.settings.card_height }}px; --logo-list-strip-gap: {{ section.settings.gap }}px; --logo-list-strip-duration: {{ section.settings.duration }}s; --logo-list-strip-card-background: {{ section.settings.item_background }}; --logo-list-strip-border: {{ section.settings.item_border_color }}; --logo-list-strip-radius: {{ section.settings.item_radius }}px; --logo-list-strip-top-tablet: {{ section.settings.padding_top_tablet }}px; --logo-list-strip-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --logo-list-strip-top-mobile: {{ section.settings.padding_top_mobile }}px; --logo-list-strip-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.'
+        endif
+        assign columns = columns | plus: 0
+        if columns <= 0
+          case device
+            when 'dk'
+              assign columns = 6
+            when 'tb'
+              assign columns = 4
+            else
+              assign columns = 2
+          endcase
+        endif
+        assign columns = columns | at_least: 0.25 | at_most: 20
+      %}
+      --logo-list-strip-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    ">
+  <div class="logo-list-strip__inner">
+    <div id="LogoListStrip-{{ section.id }}" class="logo-list-strip__viewport" tabindex="0" role="region" aria-label="{{ 'joyo_logo_list_strip.label' | t | escape }}">
+      <div class="logo-list-strip__track">
+        {% liquid
+          assign copies = 1
+          if moving
+            assign copies = 2
+          endif
+        %}
+        {% for copy in (1..copies) %}
+          <ul class="logo-list-strip__group"{% if copy == 2 %} aria-hidden="true" inert{% endif %}>
+            {% for block in section.blocks %}
+              {% liquid
+                assign image = block.settings.image
+                assign logo_alt = block.settings.alt | default: image.alt | default: shop.name
+                assign loading = 'lazy'
+                if section.index == 1 and copy == 1
+                  assign loading = 'eager'
+                endif
+              %}
+              <li class="logo-list-strip__item"{% if copy == 1 %} {{ block.shopify_attributes }}{% endif %}>
+                {% if block.settings.link != blank and image != blank %}<a class="logo-list-strip__card" href="{{ block.settings.link }}">{% else %}<div class="logo-list-strip__card">{% endif %}
+                  {% if image != blank %}
+                    {{ image | image_url: width: 1000 | image_tag: widths: '180, 270, 360, 540, 720, 1000', sizes: '(max-width: 749px) 180px, 500px', loading: loading, alt: logo_alt, class: 'logo-list-strip__image' }}
+                  {% else %}
+                    {{ 'image' | placeholder_svg_tag: 'logo-list-strip__image logo-list-strip__placeholder' }}
+                  {% endif %}
+                {% if block.settings.link != blank and image != blank %}</a>{% else %}</div>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_logo_list_strip.name",
+  "class": "logo-list-strip",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "max_blocks": 50,
+  "settings": [
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"full","options":[{"value":"full","label":"t:options.full"},{"value":"container","label":"t:joyo_image_swiper.container"},{"value":"custom","label":"t:joyo_image_swiper.custom"}]},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color","default":"#f5f5f7"},
+    {"type":"header","content":"t:joyo_image_swiper.items"},
+    {"type":"select","id":"col_dk","label":"t:joyo_image_swiper.desktop","default":"6","options":[{"value":"1","label":"1"},{"value":"2","label":"2"},{"value":"3","label":"3"},{"value":"4","label":"4"},{"value":"5","label":"5"},{"value":"6","label":"6"},{"value":"custom","label":"t:joyo_image_swiper.custom"},{"value":"width","label":"t:joyo_logo_list_strip.width"}]},
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"6","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {"type":"select","id":"col_tb","label":"t:joyo_image_swiper.tablet","default":"4","options":[{"value":"1","label":"1"},{"value":"2","label":"2"},{"value":"3","label":"3"},{"value":"4","label":"4"},{"value":"custom","label":"t:joyo_image_swiper.custom"}]},
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"3.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {"type":"select","id":"col_mb","label":"t:joyo_image_swiper.mobile","default":"2","options":[{"value":"1","label":"1"},{"value":"2","label":"2"},{"value":"custom","label":"t:joyo_image_swiper.custom"}]},
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {"type":"checkbox","id":"autoplay","label":"t:joyo_logo_list_strip.autoplay","default":true},
+    {"type":"range","id":"duration","label":"t:joyo_logo_list_strip.duration","min":10,"max":100,"step":5,"unit":"s","default":30,"visible_if":"{{ section.settings.autoplay }}"},
+    {"type":"range","id":"card_width","label":"t:joyo_logo_list_strip.width","min":180,"max":500,"step":10,"unit":"px","default":270,"visible_if":"{{ section.settings.col_dk == 'width' }}"},
+    {"type":"range","id":"card_height","label":"t:joyo_logo_list_strip.height","min":80,"max":240,"step":5,"unit":"px","default":120},
+    {"type":"range","id":"gap","label":"t:joyo_help_center.gap","min":0,"max":80,"step":2,"unit":"px","default":50},
+    {"type":"color","id":"item_background","label":"t:joyo_download_details.card_background","default":"#ffffff"},
+    {"type":"color","id":"item_border_color","label":"t:joyo_logo_list.border_color","default":"#ececec"},
+    {"type":"range","id":"item_radius","label":"t:joyo_logo_list.border_radius","min":0,"max":40,"step":1,"unit":"px","default":12},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding_top_tablet","label":"t:joyo_faqs.top_tablet","min":0,"max":150,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:joyo_faqs.bottom_tablet","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":20},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:joyo_logo_list_strip.logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "t:joyo_logo_list_strip.alt",
+          "info": "t:joyo_logo_list_strip.alt_info"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:settings.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_logo_list_strip.name",
+      "category": "t:categories.banners",
+      "blocks": [
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        },
+        {
+          "type": "logo"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

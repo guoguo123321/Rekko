@@ -1,0 +1,59 @@
+{% doc %}
+  Shared responsive grid styles for Download Title and Download Content.
+  @example
+  {% render 'download-title-grid-styles' %}
+{% enddoc %}
+
+{% stylesheet %}
+  .download-title__section {
+    min-width: 0;
+    padding-block: var(--download-title-padding-top-mobile) var(--download-title-padding-bottom-mobile);
+  }
+
+  .download-title__section--custom > .download-title__inner {
+    width: min(var(--download-title-width, 1600px), calc(100% - var(--page-margin) * 2));
+    margin-inline: auto;
+  }
+
+  .download-title__inner {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .download-title__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--download-title-col-mb), minmax(0, 1fr));
+    gap: 0 var(--download-title-gap-mobile);
+    min-width: 0;
+  }
+
+  body:has(.download-title__section) :target {
+    scroll-margin-block-start: calc(var(--header-height, 0px) + var(--padding-lg));
+  }
+
+  @container (min-width: 650px) {
+    .download-title__grid {
+      grid-template-columns: repeat(var(--download-title-col-tb), minmax(0, 1fr));
+      column-gap: var(--download-title-gap);
+    }
+  }
+
+  @container (min-width: 1000px) {
+    .download-title__grid {
+      grid-template-columns: repeat(var(--download-title-col-dk), minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .download-title__section {
+      padding-block: var(--download-title-padding-top-tablet) var(--download-title-padding-bottom-tablet);
+    }
+  }
+
+  @media screen and (min-width: 1200px) {
+    .download-title__section {
+      padding-block: var(--download-title-padding-top) var(--download-title-padding-bottom);
+    }
+  }
+
+{% endstylesheet %}

@@ -1,0 +1,57 @@
+{% comment %}
+  Product breadcrumb using the Image swiper layout options without carousel dependencies.
+  @example Add Breadcrumb above Product information; optionally choose a collection.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign breadcrumb_collection = section.settings.collection | default: collection
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div
+  class="breadcrumb__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} breadcrumb__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --breadcrumb-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --breadcrumb-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --breadcrumb-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <nav class="breadcrumb__nav" aria-label="{{ 'joyo_breadcrumb.label' | t | escape }}">
+    <ol class="breadcrumb__list">
+      <li class="breadcrumb__item"><a class="breadcrumb__link" href="{{ routes.root_url }}">{{ 'joyo_breadcrumb.home' | t }}</a></li>
+      {% if breadcrumb_collection != blank %}
+        <li class="breadcrumb__item"><span class="breadcrumb__separator" aria-hidden="true">&gt;</span><a class="breadcrumb__link" href="{{ breadcrumb_collection.url }}">{{ breadcrumb_collection.title | escape }}</a></li>
+      {% elsif product.type != blank %}
+        <li class="breadcrumb__item"><span class="breadcrumb__separator" aria-hidden="true">&gt;</span><a class="breadcrumb__link" href="{{ product.type | url_for_type | escape }}">{{ product.type | escape }}</a></li>
+      {% endif %}
+      <li class="breadcrumb__item"><span class="breadcrumb__separator" aria-hidden="true">&gt;</span><span aria-current="page">{{ product.title | escape }}</span></li>
+    </ol>
+  </nav>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_breadcrumb.name",
+  "class": "breadcrumb",
+  "tag": "section",
+  "enabled_on": {"templates": ["product"]},
+  "settings": [
+    {"type": "select","id": "layout","label": "t:settings.layout","default": "container","options": [
+      {"value": "full","label": "t:options.full"},
+      {"value": "container","label": "t:joyo_image_swiper.container"},
+      {"value": "custom","label": "t:joyo_image_swiper.custom"}
+    ]},
+    {"type": "text","id": "custom_width","label": "t:joyo_image_swiper.content_width","default": "1600px","visible_if": "{{ section.settings.layout == 'custom' }}"},
+    {"type": "color","id": "background_color","label": "t:settings.background_color","default": "#f5f5f5"},
+    {"type": "collection","id": "collection","label": "t:joyo_breadcrumb.collection","info": "t:joyo_breadcrumb.collection_info"},
+    {"type": "header","content": "t:content.padding_desktop"},
+    {"type": "range","id": "padding-block-start","label": "t:settings.top","min": 0,"max": 150,"step": 2,"unit": "px","default": 40},
+    {"type": "range","id": "padding-block-end","label": "t:settings.bottom","min": 0,"max": 150,"step": 2,"unit": "px","default": 40},
+    {"type": "header","content": "t:content.joyo_padding_mobile"},
+    {"type": "range","id": "padding_top_mobile","label": "t:settings.top","min": 0,"max": 150,"step": 2,"unit": "px","default": 24},
+    {"type": "range","id": "padding_bottom_mobile","label": "t:settings.bottom","min": 0,"max": 150,"step": 2,"unit": "px","default": 24}
+  ],
+  "presets": [{"name": "t:joyo_breadcrumb.name","category": "t:categories.text"}]
+}
+{% endschema %}

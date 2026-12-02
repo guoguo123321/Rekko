@@ -1,0 +1,50 @@
+{% comment %}
+  Central swatch configuration stored in the Footer group; no visible footer content.
+  Matches product option/value handles while preserving native variant inputs and updates.
+  @example Footer > Variant colors > add a value, then choose a color or swatch image.
+{% endcomment %}
+{% if section.settings.option_name != blank and section.blocks.size > 0 %}
+  {% capture option_selector %}.variant-picker .joyo-variant-colors__option[data-joyo-color-option="{{ section.settings.option_name | handleize }}"]{% endcapture %}
+  <style>
+    /* Variant colors */
+    {{ option_selector }} { display: flex; flex-wrap: wrap; gap: clamp(6px,1vw,12px); --variant-picker-swatch-width: 32px; --variant-picker-swatch-height: 32px; --variant-picker-swatch-radius: 50%; }
+    {{ option_selector }} legend { margin-block-end: clamp(7px,1.166667vw,14px); font-size: var(--font-16); font-weight: 700; line-height: 1.25; }
+    {{ option_selector }} .variant-option__swatch-value { display: inline; padding-inline-start: 0; color: inherit; }
+    {{ option_selector }}:not(.variant-option--swatches) .variant-option__swatch-value::before { content: ': '; }
+    {% for block in section.blocks %}
+      {% if block.settings.title != blank %}
+        {% capture value_selector %}{{ option_selector }} .variant-option__button-label[data-joyo-color-value="{{ block.settings.title | handleize }}"]{% endcapture %}
+        {{ value_selector }} { display: block; flex: 0 0 auto; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+        {{ value_selector }}::before,
+        {{ value_selector }}::after,
+        {{ value_selector }} .variant-option__button-label__pill,
+        {{ value_selector }} .variant-option__button-label__text { display: none; }
+        {{ value_selector }} .swatch { display: block; border-radius: 50%; background-color: {{ block.settings.color }};{% if block.settings.image != blank %} background-image: url({{ block.settings.image | image_url: width: 96 | json }}); background-position: center; background-size: cover;{% else %} background-image: none;{% endif %} }
+        {{ value_selector }}:has(:checked) { outline: 1px solid #afb5bb; outline-offset: 2px; background: transparent; }
+        {{ value_selector }}:has(:focus-visible) { outline: var(--focus-outline-width) solid var(--color-foreground); outline-offset: var(--focus-outline-offset); }
+      {% endif %}
+    {% endfor %}
+    /* end Variant colors */
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:joyo_variant_colors.name",
+  "class": "joyo-variant-colors",
+  "enabled_on": {"groups": ["footer"]},
+  "limit": 1,
+  "max_blocks": 50,
+  "settings": [
+    {"type": "text","id": "option_name","label": "t:joyo_variant_colors.option_name","info": "t:joyo_variant_colors.option_info","default": "Color"}
+  ],
+  "blocks": [
+    {"type": "color","name": "t:joyo_variant_colors.entry","settings": [
+      {"type": "text","id": "title","label": "t:joyo_variant_colors.value"},
+      {"type": "color","id": "color","label": "t:joyo_variant_colors.color","default": "#ffffff"},
+      {"type": "image_picker","id": "image","label": "t:joyo_variant_colors.image","info": "t:joyo_variant_colors.image_info"}
+    ]}
+  ],
+  "presets": [{"name": "t:joyo_variant_colors.name"}]
+}
+{% endschema %}

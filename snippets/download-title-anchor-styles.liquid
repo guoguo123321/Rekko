@@ -1,0 +1,78 @@
+{% doc %}
+  Owns Download Title Item borders, chevrons and anchor focus styles.
+  Rendered by both the section and Item so styles participate before deferred Item rendering.
+  @example
+  {% render 'download-title-anchor-styles' %}
+{% enddoc %}
+
+{% stylesheet %}
+  .download-title-anchor {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    min-width: 0;
+    /* min-height: 94px; */
+    margin-block-start: -1px;
+    border-block:1px solid #ccc;
+    color: var(--color-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .download-title-anchor__text {
+    flex: 1;
+    min-width: 0;
+    padding-inline-end: 44px;
+  }
+
+  /* Item vertical padding stays exact instead of using Text's fluid desktop values. */
+  .download-title-anchor__text > .text-block {
+    padding-block: var(--download-title-anchor-padding-top-mobile) var(--download-title-anchor-padding-bottom-mobile);
+  }
+
+  @media screen and (min-width: 750px) {
+    .download-title-anchor__text > .text-block {
+      padding-block: var(--download-title-anchor-padding-top) var(--download-title-anchor-padding-bottom);
+    }
+  }
+
+  .download-title-anchor__text a {
+    position: relative;
+    z-index: 2;
+  }
+
+  .download-title-anchor__link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline: 8px;
+    color: inherit;
+  }
+
+  .download-title-anchor__arrow {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 8px;
+    z-index: 1;
+    width: clamp(10px, 0.8823529vw, 12px);
+    height: clamp(10px, 0.8823529vw, 12px);
+    transform: translateY(-50%);
+    color: inherit;
+    opacity: var(--opacity-70, 0.7);
+    pointer-events: none;
+  }
+
+  .download-title-anchor__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .download-title-anchor:has(.download-title-anchor__link:hover) .download-title-anchor__text {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+{% endstylesheet %}

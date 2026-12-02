@@ -1,0 +1,30 @@
+{% doc %}
+  Renders a play/pause button for the containing Slide's uploaded background video.
+  The component tag in the Button markup also signals manual playback to _slide.
+  The control stays hidden if there is no matching video.
+
+  @param {string} [label] - Editable control text
+
+  @example
+  {% render 'button-video-control', label: block.settings.video_control_label %}
+{% enddoc %}
+<script src="{{ 'button-video-controls.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<button
+  type="button"
+  class="button-video-row__toggle"
+  ref="toggle"
+  on:click="/toggleVideo"
+  aria-label="{{ 'accessibility.play_video' | t | escape }}"
+  data-play-label="{{ 'accessibility.play_video' | t | escape }}"
+  data-pause-label="{{ 'accessibility.pause_video' | t | escape }}"
+  aria-pressed="false"
+  hidden
+>
+  <svg class="button-video-row__icon" xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false">
+    <circle cx="23" cy="23" r="22.233333" fill="#000" fill-opacity="0.5" stroke="currentColor" stroke-width="1.533333" />
+    <path class="button-video-row__play" d="M17.5864 13.9637V32.0056L33.2131 22.9846Z" fill="currentColor" />
+    <path class="button-video-row__pause" d="M16 14H21V32H16ZM25 14H30V32H25Z" fill="currentColor" />
+  </svg>
+  <span class="button-video-row__label">{{ label | default: 'Watch Video' | escape }}</span>
+</button>
+<span class="visually-hidden" ref="status" role="status" data-error="{{ 'accessibility.joyo_video_play_error' | t | escape }}"></span>

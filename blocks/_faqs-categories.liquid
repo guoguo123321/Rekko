@@ -1,0 +1,22 @@
+{% doc %}
+  Comma-separated FAQ categories matched against each Item's category.
+  @example Static categories block in FAQs.
+{% enddoc %}
+{% assign categories = block.settings.categories | replace: '，', ',' | split: ',' %}
+<div class="faqs__categories" role="group" aria-label="{{ 'joyo_faqs.categories' | t | escape }}" hidden {{ block.shopify_attributes }}>
+  {% for category in categories %}
+    {% assign label = category | strip %}
+    {% if label != blank %}
+      <button type="button" class="faqs__category" data-faq-category="{{ label | downcase | escape }}" aria-pressed="false" aria-controls="FaqsContent-{{ section.id }}" on:click="/selectCategory">{{ label | escape }}</button>
+    {% endif %}
+  {% endfor %}
+</div>
+{% schema %}
+{
+  "name":"t:joyo_faqs.categories",
+  "tag":null,
+  "settings":[
+    {"type":"text","id":"categories","label":"t:joyo_faqs.categories","info":"t:joyo_faqs.categories_info","default":"GENERAL,BALACIZE,PACKAGE PROTECTION"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,28 @@
+{% doc %}
+  Circular plus Icon linking to the merchant-selected review or product destination.
+  @example Add Icon inside a Customer reviews Item and choose its link.
+{% enddoc %}
+{% if block.settings.link != blank %}
+  <a class="customer-reviews__icon" href="{{ block.settings.link }}" aria-label="{{ block.settings.label | escape }}" style="--customer-reviews-icon-background: {{ block.settings.background_color }}; --customer-reviews-icon-color: {{ block.settings.icon_color }};" {{ block.shopify_attributes }}>
+{% else %}
+  <span class="customer-reviews__icon" style="--customer-reviews-icon-background: {{ block.settings.background_color }}; --customer-reviews-icon-color: {{ block.settings.icon_color }};" {{ block.shopify_attributes }}>
+{% endif %}
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="18" fill="var(--customer-reviews-icon-background)"/><path d="M18 10V26M10 18H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+{% if block.settings.link != blank %}</a>{% else %}</span>{% endif %}
+{% schema %}
+{
+  "name": "t:names.icon",
+  "tag": null,
+  "settings": [
+    {"type":"url","id":"link","label":"t:settings.link"},
+    {"type":"text","id":"label","label":"t:joyo_customer_reviews.link_label","default":"Read review"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color","default":"#f47c51"},
+    {"type":"color","id":"icon_color","label":"t:settings.color","default":"#ffffff"}
+  ],
+  "presets": [
+    {
+      "name": "t:names.icon"
+    }
+  ]
+}
+{% endschema %}

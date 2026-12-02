@@ -1,0 +1,22 @@
+{%- doc -%}
+  Renders desktop spacing and mobile overrides for slideshow content blocks.
+
+  @param {object} settings - The block's desktop and mobile padding settings
+{%- enddoc -%}
+
+{%- render 'spacing-style', settings: settings -%}
+{%- liquid
+  assign sides = 'top,bottom,left,right' | split: ','
+  assign desktop_keys = 'padding-block-start,padding-block-end,padding-inline-start,padding-inline-end' | split: ','
+
+  for side in sides
+    assign mobile_key = 'padding_' | append: side | append: '_mobile'
+    assign mobile_value = settings[mobile_key]
+    echo '--slide-padding-' | append: side | append: '-mobile:'
+    if mobile_value == blank
+      echo 'var(--' | append: desktop_keys[forloop.index0] | append: ');'
+    else
+      echo mobile_value | at_least: 0 | append: 'px;'
+    endif
+  endfor
+-%}

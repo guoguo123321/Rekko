@@ -1,0 +1,253 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "section_4pJ4bq": {
+      "type": "section",
+      "blocks": {
+        "text_RNcAzE": {
+          "type": "text",
+          "name": "t:names.heading",
+          "settings": {
+            "text": "Find a JOYO Authorized Dealer",
+            "width": "fit-content",
+            "max_width": "normal",
+            "max_width_custom": "600px",
+            "alignment": "center",
+            "text_alignment": "center",
+            "type_preset": "custom",
+            "font": "var(--font-heading--family)",
+            "font_size": "custom",
+            "font_size_custom": "clamp(22px,3.529vw,48px)",
+            "line_height": "custom",
+            "line_height_custom": "1.0833",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        },
+        "text_EjRbB8": {
+          "type": "text",
+          "name": "t:names.text",
+          "settings": {
+            "text": "Experience JOYO tone in person. Locate an authorized retailer, music shop, or distributor near you.",
+            "width": "fit-content",
+            "max_width": "normal",
+            "max_width_custom": "600px",
+            "alignment": "center",
+            "text_alignment": "center",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "font_size_custom": "16",
+            "line_height": "normal",
+            "line_height_custom": "1.5",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "text_RNcAzE",
+        "text_EjRbB8"
+      ],
+      "name": "t:names.rich_text_section",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": "12",
+        "section_width": "page-width",
+        "custom_width": "1600px",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 50,
+        "padding-block-end": 50,
+        "padding_top_mobile": 30,
+        "padding_bottom_mobile": 26
+      }
+    },
+    "custom_liquid_Nkcwjd": {
+      "type": "custom-liquid",
+      "name": "t:names.custom_liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"joyo-map-container\" style=\"width: 100%; height: 450px; border-radius: 8px; overflow: hidden;\">\n  <iframe \n    src=\"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3685.289293116345!2d113.8885623!3d22.5682855!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3403eb8b22a2bb7f%3A0x64bebb5a0a3a7894!2sLushi%20Industrial%20Building!5e0!3m2!1sen!2shk!4v1700000000000!5m2!1sen!2shk\" \nwidth=\"100%\" \nheight=\"100%\" \nstyle=\"border:0;\" \nallowfullscreen=\"\" \nloading=\"lazy\" \nreferrerpolicy=\"no-referrer-when-downgrade\">\n  </iframe>\n</div>",
+        "background_color": "",
+        "section_width": "page-width",
+        "custom_width": "1600px",
+        "padding-block-start": 0,
+        "padding-block-end": 50,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 26
+      }
+    },
+    "section_CxBiz8": {
+      "type": "section",
+      "blocks": {
+        "text_K9cUaV": {
+          "type": "text",
+          "name": "t:names.heading",
+          "settings": {
+            "text": "Interested in becoming a regional distributor or retailer?",
+            "width": "fit-content",
+            "max_width": "normal",
+            "max_width_custom": "600px",
+            "alignment": "center",
+            "text_alignment": "center",
+            "type_preset": "custom",
+            "font": "var(--font-heading--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-40)",
+            "line_height": "custom",
+            "line_height_custom": "1.0833",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 30,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        },
+        "button_BYmQ7N": {
+          "type": "button",
+          "name": "t:names.button",
+          "settings": {
+            "label": "Apply for B2B Partnership",
+            "link": "shopify://collections/all",
+            "video_control_label": "Watch Video",
+            "button_icon_show": false,
+            "icon_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"6\" height=\"10\" viewbox=\"0 0 6 10\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m.75.75 4.5 4.25-4.5 4.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+            "open_in_new_tab": false,
+            "style_class": "button",
+            "custom_button_background": "{{ settings.color_palette.foreground }}",
+            "custom_button_text": "{{ settings.color_palette.background }}",
+            "custom_button_border": "{{ settings.color_palette.background }}",
+            "link_text_color": "",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "font_size_custom": "16",
+            "line_height": "normal",
+            "line_height_custom": "1.5",
+            "width": "fit-content",
+            "custom_width": 100,
+            "width_mobile": "fit-content",
+            "custom_width_mobile": 100,
+            "enable_custom_padding": false,
+            "padding-block-start": 16,
+            "padding-block-end": 16,
+            "padding-inline-start": 24,
+            "padding-inline-end": 24,
+            "padding_top_mobile": 16,
+            "padding_bottom_mobile": 16,
+            "padding_left_mobile": 24,
+            "padding_right_mobile": 24
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "text_K9cUaV",
+        "button_BYmQ7N"
+      ],
+      "name": "t:names.rich_text_section",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": "12",
+        "section_width": "page-width",
+        "custom_width": "1600px",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 50,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 26
+      }
+    }
+  },
+  "order": [
+    "section_4pJ4bq",
+    "custom_liquid_Nkcwjd",
+    "section_CxBiz8"
+  ]
+}

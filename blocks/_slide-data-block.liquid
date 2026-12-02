@@ -1,0 +1,80 @@
+<div
+  class="slide-data-block spacing-style"
+  style="{% render 'slideshow-block-padding', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .slide-data-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Data block",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "text"
+    }
+  ],
+  "settings": [
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0}
+  ],
+  "presets": [
+    {
+      "name": "Data block",
+      "blocks": [
+        {
+          "type": "_heading",
+          "settings": {
+            "text": "<p><strong>360°</strong></p>",
+            "width": "fit-content",
+            "type_preset": "custom",
+            "font": "var(--font-heading--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-28)",
+            "line_height": "custom",
+            "line_height_custom": "1.2",
+            "text_color": "#ffffff"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "text": "<p>Smart Tracking</p>",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-16)",
+            "line_height": "custom",
+            "line_height_custom": "1.4",
+            "text_color": "#ffffff"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

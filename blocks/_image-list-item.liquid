@@ -1,0 +1,169 @@
+{% liquid
+  assign number_rows = block.settings.number_rows | default: '3' | plus: 0 | floor
+  if number_rows < 1 or number_rows > 6
+    assign number_rows = 3
+  endif
+%}
+<div class="image-list__item" style="--image-list-columns: {{ number_rows }};" {{ block.shopify_attributes }}>
+  <div class="image-list__item-content" style="{% render 'spacing-padding', settings: block.settings %} --image-list-item-top-mobile: {{ block.settings.padding_top_mobile }}px; --image-list-item-bottom-mobile: {{ block.settings.padding_bottom_mobile }}px; --image-list-item-left-mobile: {{ block.settings.padding_left_mobile }}px; --image-list-item-right-mobile: {{ block.settings.padding_right_mobile }}px;">
+    {% content_for 'blocks' %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Item",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_image-list-image"
+    },
+    {
+      "type": "text"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "text",
+      "id": "number_rows",
+      "label": "Number rows",
+      "default": "3",
+      "info": "Items per row on desktop (1–6). Use the same value for all items in a row. Tablet: 2 per row; mobile: 1 per row."
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Item",
+      "blocks": {
+        "image": {
+          "type": "_image-list-image",
+          "settings": {
+            "media_type": "image",
+            "width": "100%",
+            "alignment": "center",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Feature title</p>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-24)",
+            "line_height": "custom",
+            "line_height_custom": "1.3",
+            "text_color": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "text"
+      ]
+    }
+  ]
+}
+{% endschema %}

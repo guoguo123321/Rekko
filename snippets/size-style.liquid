@@ -1,0 +1,51 @@
+{%- comment -%}
+  Intended for blocks and sections that provide values for all the referenced settings.
+  Accepts:
+     settings: {block.settings || section.settings}
+     allow_custom_width_css: Optional flag for text widths; unitless values remain percentages.
+{%- endcomment -%}
+
+{%- liquid
+  assign custom_width = settings.custom_width | append: '%'
+  assign custom_width_mobile = settings.custom_width_mobile | append: '%'
+  if allow_custom_width_css
+    assign custom_width = settings.custom_width | default: '100%' | strip
+    assign custom_width_mobile = settings.custom_width_mobile | default: '100%' | strip
+    assign desktop_suffix = custom_width | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' | remove: '+'
+    assign mobile_suffix = custom_width_mobile | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' | remove: '+'
+    if desktop_suffix == blank
+      assign custom_width = custom_width | append: '%'
+    endif
+    if mobile_suffix == blank
+      assign custom_width_mobile = custom_width_mobile | append: '%'
+    endif
+  endif
+-%}
+
+{%- if settings.width == 'custom' -%}
+  --size-style-width:
+  {{- custom_width | escape }};
+{%- elsif settings.width == 'fill' -%}
+  --size-style-width: 100%;
+{%- else -%}
+  --size-style-width: {{ settings.width }};
+{%- endif -%}
+
+{%- if settings.height == 'custom' -%}
+  --size-style-height:
+  {{- settings.custom_height }}%;
+{%- elsif settings.height == 'fill' -%}
+  --size-style-height: 100%;
+{%- else -%}
+  --size-style-height: {{ settings.height }};
+{%- endif -%}
+
+{% if settings.width_mobile == 'custom' %}
+  --size-style-width-mobile:
+  {{- custom_width_mobile | escape }}; --size-style-width-mobile-min:
+  {{- custom_width_mobile | escape }};
+{%- elsif settings.width_mobile == 'fill' -%}
+  --size-style-width-mobile: 100%; --size-style-width-mobile-min: 5rem;
+{%- elsif settings.width_mobile == 'fit-content' -%}
+  --size-style-width-mobile: {{ settings.width_mobile }}; --size-style-width-mobile-min: {{ settings.width_mobile }};
+{%- endif -%}

@@ -1,0 +1,148 @@
+<div class="swiper-slide image-swiper__slide" {{ block.shopify_attributes }}>
+  <div class="image-swiper__card reviews__card" style="{% render 'responsive-padding-style', settings: block.settings %}">
+    {% content_for 'blocks' %}
+    <svg class="reviews__quote" width="26.676" height="21.84" viewBox="0 0 26.676 21.84" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.656 21.84 26.676 9.75V0H15.288v11.154h5.46l-5.46 10.686Zm-15.288 0 7.02-12.09V0H0v11.154h5.46L0 21.84Z"/></svg>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Item",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_reviews-image"
+    },
+    {
+      "type": "_reviews-line"
+    },
+    {
+      "type": "text"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Item",
+      "blocks": {
+        "image": {
+          "type": "_reviews-image",
+          "settings": {
+            "name": "TechRadar"
+          }
+        },
+        "line": {
+          "type": "_reviews-line",
+          "settings": {}
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>My two-hour hands-on shooting experience was so enjoyable, and the footage quality exceeded expectations. After the demo, I badly wanted one to record all my sports moments.</p>",
+            "width": "100%",
+            "type_preset": "custom",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-19)",
+            "line_height": "custom",
+            "line_height_custom": "1.28",
+            "max_width": "none"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "line",
+        "text"
+      ]
+    }
+  ]
+}
+{% endschema %}

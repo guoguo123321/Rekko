@@ -1,0 +1,384 @@
+{% comment %}
+  Help Center with the Image swiper container and Header, using a static link grid.
+  @example Add Help Center in the theme editor; configure Items options and each link.
+{% endcomment %}
+{% liquid
+  assign devices = 'dk,tb,mb' | split: ','
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div
+  class="help-center__section section section--{{ section_width }}{% if section.settings.layout == 'custom' %} help-center__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="--help-center-width: {{ section.settings.custom_width | escape }}; {% for device in devices %}
+    {% liquid
+      assign setting_id = 'col_' | append: device
+      assign columns = section.settings[setting_id]
+      if columns == 'custom'
+        assign custom_id = setting_id | append: '_custom'
+        assign columns = section.settings[custom_id] | strip | replace: ',', '.'
+      endif
+      assign columns = columns | plus: 0 | round
+      if columns < 1
+        case device
+          when 'dk'
+            assign columns = 3
+          when 'tb'
+            assign columns = 2
+          else
+            assign columns = 1
+        endcase
+      endif
+    %}
+    --help-center-col-{{ device }}: {{ columns }};
+  {% endfor %} --help-center-gap: {{ section.settings.item_gap }}px; --help-center-gap-mobile: {{ section.settings.item_gap_mobile }}px; --help-center-color: {{ section.settings.item_color }}; --help-center-border-color: {{ section.settings.item_border_color }}; --help-center-item-background: {{ section.settings.item_background }}; --help-center-border-width: {% if section.settings.item_border %}{{ section.settings.item_border_width }}px{% else %}0px{% endif %}; --help-center-radius: {% if section.settings.item_border %}{{ section.settings.item_radius }}px{% else %}0px{% endif %}; --help-center-height: {{ section.settings.item_height }}px; --help-center-font-size: {{ section.settings.item_font_size | escape }}; --help-center-padding-top: {{ section.settings['padding-block-start'] }}px; --help-center-padding-bottom: {{ section.settings['padding-block-end'] }}px; --help-center-padding-top-tablet: {{ section.settings.padding_top_tablet }}px; --help-center-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --help-center-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --help-center-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <div class="help-center__inner">
+    <div class="help-center__header">
+      {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+    </div>
+    <div class="help-center__grid">{% content_for 'blocks' %}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_help_center.name",
+  "class": "help-center",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {"type":"_help-center-item"}
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"header","content":"t:joyo_image_swiper.items"},
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {"value":"custom","label":"t:joyo_image_swiper.custom"}
+      ]
+    },
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"3","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {"value":"custom","label":"t:joyo_image_swiper.custom"}
+      ]
+    },
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"2","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {"value":"custom","label":"t:joyo_image_swiper.custom"}
+      ]
+    },
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {"type":"range","id":"item_gap","label":"t:joyo_help_center.gap","min":0,"max":60,"step":1,"unit":"px","default":30},
+    {"type":"range","id":"item_gap_mobile","label":"t:joyo_help_center.gap_mobile","min":0,"max":60,"step":1,"unit":"px","default":16},
+    {"type":"color","id":"item_color","label":"t:joyo_help_center.text_color","default":"#000000"},
+    {"type":"color","id":"item_background","label":"t:settings.background_color","default":"#ffffff"},
+    {"type":"checkbox","id":"item_border","label":"t:joyo_logo_list.border","default":true},
+    {"type":"range","id":"item_border_width","label":"t:settings.border_width","min":0,"max":10,"step":1,"unit":"px","default":1,"visible_if":"{{ section.settings.item_border }}"},
+    {"type":"range","id":"item_radius","label":"t:joyo_logo_list.border_radius","min":0,"max":60,"step":1,"unit":"px","default":16,"visible_if":"{{ section.settings.item_border }}"},
+    {"type":"color","id":"item_border_color","label":"t:joyo_logo_list.border_color","default":"#000000","visible_if":"{{ section.settings.item_border }}"},
+    {"type":"range","id":"item_height","label":"t:joyo_help_center.height","min":44,"max":144,"step":1,"unit":"px","default":90},
+    {"type":"text","id":"item_font_size","label":"t:joyo_help_center.font_size","default":"var(--font-22)"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:joyo_help_center.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_help_center.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {},
+          "block_order": []
+        },
+        "faq": {
+          "type": "_help-center-item",
+          "settings": {},
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>FAQ</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--help-center-font-size)",
+                "line_height": "custom",
+                "line_height_custom": "1.4"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        },
+        "contact": {
+          "type": "_help-center-item",
+          "settings": {},
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Contact Us</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--help-center-font-size)",
+                "line_height": "custom",
+                "line_height_custom": "1.4"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        },
+        "tracking": {
+          "type": "_help-center-item",
+          "settings": {},
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Order Tracking</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--help-center-font-size)",
+                "line_height": "custom",
+                "line_height_custom": "1.4"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        },
+        "returns": {
+          "type": "_help-center-item",
+          "settings": {},
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Return&Refund</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--help-center-font-size)",
+                "line_height": "custom",
+                "line_height_custom": "1.4"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        },
+        "shipping": {
+          "type": "_help-center-item",
+          "settings": {},
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Shipping Policy</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--help-center-font-size)",
+                "line_height": "custom",
+                "line_height_custom": "1.4"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        },
+        "warranty": {
+          "type": "_help-center-item",
+          "settings": {},
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Process a Warranty</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--help-center-font-size)",
+                "line_height": "custom",
+                "line_height_custom": "1.4"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        }
+      },
+      "block_order": [
+        "faq",
+        "contact",
+        "tracking",
+        "returns",
+        "shipping",
+        "warranty"
+      ]
+    }
+  ]
+}
+{% endschema %}

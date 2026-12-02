@@ -1,0 +1,236 @@
+{% comment %}
+  Product Specs pairs editable specification rows with a merchant-selected packing list.
+  @example Add below Image swiper and choose the packing list products.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div class="product-specs__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} product-specs__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --product-specs-width: {{ section.settings.custom_width | escape }}; --product-specs-padding-top-tablet: {{ section.settings.padding_top_tablet }}px; --product-specs-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --product-specs-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --product-specs-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="product-specs__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div class="product-specs__layout">
+    <dl class="product-specs__list">{% content_for 'blocks' %}</dl>
+    {% if section.settings.products != blank or request.design_mode %}
+      <div class="product-specs__packing">
+        <div class="product-specs__handle" aria-hidden="true"></div>
+        <div class="product-specs__packing-body">
+          {% if section.settings.packing_heading != blank %}
+            <h3 class="product-specs__packing-heading">{{ section.settings.packing_heading | escape }}</h3>
+          {% endif %}
+          {% if section.settings.products != blank %}
+            <ul class="product-specs__products" role="list">
+              {% for packing_product in section.settings.products %}
+                {% assign image_alt = packing_product.featured_image.alt | default: packing_product.title %}
+                <li class="product-specs__product">
+                  <a class="product-specs__link" href="{{ packing_product.url }}">
+                    <div class="product-specs__media">
+                      {% if packing_product.featured_image != blank %}
+                        {{ packing_product.featured_image | image_url: width: 320 | image_tag: widths: '80, 120, 160, 240, 320', sizes: 'clamp(80px, 8.666667vw, 104px)', loading: 'lazy', class: 'product-specs__image', alt: image_alt }}
+                      {% else %}
+                        {{ 'product-1' | placeholder_svg_tag: 'product-specs__image' }}
+                      {% endif %}
+                    </div>
+                    <span>{{ packing_product.title | escape }}</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% elsif request.design_mode %}
+            <p class="product-specs__empty">{{ 'joyo_product_specs.select_products' | t }}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_product_specs.name",
+  "class": "product-specs",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_product-spec-row"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color","default":"#ffffff"},
+    {"type":"product_list","id":"products","label":"t:joyo_product_specs.products","limit":12},
+    {"type":"text","id":"packing_heading","label":"t:joyo_product_specs.packing_heading","default":"Packing List"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding_top_tablet","label":"t:joyo_product_specs.tablet_top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:joyo_product_specs.tablet_bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_product_specs.name",
+      "category": "t:categories.product",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Product Specs</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "spec_1": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Speakers:",
+            "value": "40mm (about 2”) x 2"
+          }
+        },
+        "spec_2": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Guitar’s channel:",
+            "value": "CLEAN Channel, OD Channel (CLASS and HIGAIN mode can be switched by pedal)"
+          }
+        },
+        "spec_3": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Battery life:",
+            "value": "3 hours"
+          }
+        },
+        "spec_4": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Bluetooth version:",
+            "value": "4.0"
+          }
+        },
+        "spec_5": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "DELAY effect control knob:",
+            "value": "TIME/ MIX/ FEEDBACK"
+          }
+        },
+        "spec_6": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Guitar’s effects control knobs:",
+            "value": "CLEAN GAIN/DRIVE GAIN/TONE/MASTER"
+          }
+        },
+        "spec_7": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Control pedal:",
+            "value": "CHANNEL switching pedal/OD MOD switching pedal"
+          }
+        },
+        "spec_8": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Input and output:",
+            "value": "Guitar input/Headphone"
+          }
+        },
+        "spec_9": {
+          "type": "_product-spec-row",
+          "settings": {
+            "title": "Built in battery:",
+            "value": "7.4V/2200mAh (lithium battery)"
+          }
+        }
+      },
+      "block_order": [
+        "spec_1",
+        "spec_2",
+        "spec_3",
+        "spec_4",
+        "spec_5",
+        "spec_6",
+        "spec_7",
+        "spec_8",
+        "spec_9"
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,40 @@
+{% doc %}
+  An editable category image for Image center swiper, with active and adjacent title styles.
+  @example Rendered by Image center swiper through content_for 'blocks'.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  assign alt = image.alt | default: block.settings.title
+  assign fallback_label = 'joyo_image_swiper.carousel' | t
+  assign ratio = image.aspect_ratio | default: 1.6
+%}
+<div class="swiper-slide image-center-swiper__slide image-swiper__slide" style="--image-swiper-original-ratio: {{ ratio }};" {{ block.shopify_attributes }}>
+  {% if block.settings.link != blank %}
+    <a class="image-center-swiper__card image-swiper__card" href="{{ block.settings.link }}"{% if block.settings.title == blank %} aria-label="{{ alt | default: fallback_label | escape }}"{% endif %}>
+  {% else %}
+    <div class="image-center-swiper__card image-swiper__card">
+  {% endif %}
+    {% if image != blank %}
+      {{ image | image_url: width: 2400 | image_tag: widths: '320, 480, 640, 800, 1000, 1200, 1600, 2000, 2400', sizes: 'auto, 100vw', loading: loading, class: 'image-swiper__image', alt: alt }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'image-swiper__image image-swiper__placeholder' }}
+    {% endif %}
+    {% if block.settings.title != blank %}<h3 class="image-center-swiper__title image-swiper__title">{{ block.settings.title | escape }}</h3>{% endif %}
+  {% if block.settings.link != blank %}</a>{% else %}</div>{% endif %}
+</div>
+{% schema %}
+{
+  "name": "t:joyo_image_swiper.item",
+  "tag": null,
+  "settings": [
+    {"type":"image_picker","id":"image","label":"t:settings.image"},
+    {"type":"text","id":"title","label":"t:settings.heading"},
+    {"type":"url","id":"link","label":"t:settings.link"}
+  ],
+  "presets": [{"name":"t:joyo_image_swiper.item"}]
+}
+{% endschema %}

@@ -1,0 +1,327 @@
+{% comment %}
+  Image center swiper with a centered active image, smaller adjacent cards and an editable Header.
+  @example Add Image center swiper in the theme editor and select category images and links.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'image-swiper.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign carousel_id = 'ImageSwiper-' | append: section.id
+  assign devices = 'dk,tb,mb' | split: ','
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<image-swiper-component
+  class="image-center-swiper__section image-swiper__section show-pagination-pc-{{ section.settings.show_pagination_pc }} show-pagination-mb-{{ section.settings.show_pagination_mb }} show-navigation-pc-{{ section.settings.show_navigation_pc }} show-navigation-mb-{{ section.settings.show_navigation_mb }} section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} image-swiper__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  data-loop="{{ section.settings.swiper_loop }}" data-centered="true" data-center-focus="true" data-autoplay="{{ section.settings.autoplay }}" data-speed="{{ section.settings.autoplay_speed }}"
+  style="{% render 'spacing-padding', settings: section.settings %} --image-swiper-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --image-center-swiper-padding-top-tablet: {{ section.settings.padding_top_tablet }}px; --image-center-swiper-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --image-swiper-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --image-swiper-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.' | plus: 0
+        endif
+        assign columns = columns | plus: 0
+        if columns <= 0 or columns == blank
+          case device
+            when 'dk'
+              assign columns = 4
+            when 'tb'
+              assign columns = 2
+            else
+              assign columns = 1
+          endcase
+        endif
+        assign columns = columns | at_least: 0.25 | at_most: 20
+      %}
+      --image-swiper-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    --image-swiper-ratio: {% if section.settings.image_ratio == 'adapt' %}var(--image-swiper-original-ratio, 1.25){% else %}{{ section.settings.image_ratio }}{% endif %};"
+>
+  <div class="image-swiper__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div id="{{ carousel_id }}" class="swiper image-swiper__viewport" data-image-swiper tabindex="0" role="region" aria-label="{{ 'joyo_image_swiper.carousel' | t | escape }}">
+    <div class="swiper-wrapper image-swiper__track">{% content_for 'blocks' %}</div>
+  </div>
+  {% render 'joyo-swiper-pagination' %}
+</image-swiper-component>
+
+{% schema %}
+{
+  "name": "t:joyo_image_center_swiper.name",
+  "class": "image-center-swiper",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_image-center-swiper-slide"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "full"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"checkbox","id":"swiper_loop","label":"t:joyo_image_swiper.swiper_loop","default":true},
+    {"type":"checkbox","id":"show_navigation_pc","label":"t:joyo_image_center_swiper.navigation_pc","default":true},
+    {"type":"checkbox","id":"show_navigation_mb","label":"t:joyo_image_center_swiper.navigation_mobile","default":true},
+    {"type":"checkbox","id":"show_pagination_pc","label":"t:settings.desktop_pagination","default":false},
+    {"type":"checkbox","id":"show_pagination_mb","label":"t:settings.mobile_pagination","default":true},
+    {"type":"header","content":"t:joyo_image_swiper.items"},
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "custom",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"1.8","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "custom",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "custom",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.15","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:joyo_image_swiper.ratio",
+      "default": "1.6",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:options.auto"
+        },
+        {
+          "value": "1",
+          "label": "1:1"
+        },
+        {
+          "value": "1.25",
+          "label": "5:4"
+        },
+        {
+          "value": "1.6",
+          "label": "8:5"
+        },
+        {
+          "value": "1.7777778",
+          "label": "16:9"
+        },
+        {
+          "value": "0.75",
+          "label": "3:4"
+        }
+      ]
+    },
+    {"type":"header","content":"t:content.navigation"},
+    {"type":"checkbox","id":"autoplay","label":"t:settings.auto_rotate_slides","default":false},
+    {"type":"range","id":"autoplay_speed","label":"t:settings.speed","min":3,"max":7,"step":1,"unit":"s","default":4,"visible_if":"{{ section.settings.autoplay }}"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:joyo_blog.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_image_center_swiper.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 48,
+            "padding-inline-end": 48,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 20,
+            "padding_right_mobile": 20
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Core Focus Areas</h2>",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-48)",
+                "line_height": "custom",
+                "line_height_custom": "1.083333",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center"
+              }
+            },
+            "direction_buttons": {
+              "type": "carousel-direction-buttons",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "direction_buttons"
+          ]
+        },
+        "amplifiers": {
+          "type": "_image-center-swiper-slide",
+          "settings": {
+            "title": "Guitar Amplifiers"
+          }
+        },
+        "effects": {
+          "type": "_image-center-swiper-slide",
+          "settings": {
+            "title": "Guitar & Bass Effects"
+          }
+        },
+        "wireless": {
+          "type": "_image-center-swiper-slide",
+          "settings": {
+            "title": "Wireless Systems"
+          }
+        }
+      },
+      "block_order": [
+        "effects",
+        "wireless",
+        "amplifiers"
+      ]
+    }
+  ]
+}
+{% endschema %}

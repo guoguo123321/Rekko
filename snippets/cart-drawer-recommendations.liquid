@@ -1,0 +1,70 @@
+{% doc %}
+  Renders merchant-selected cross-sells below drawer cart items. Falls back to the
+  selected collection, then the store catalog; excludes unavailable, subscription-only,
+  and cart products. Adds the selected or first available variant directly.
+  @example
+  {% render 'cart-drawer-recommendations' %}
+{% enddoc %}
+
+{% if settings.cart_recommendations_enabled and cart.empty? == false %}
+  {% liquid
+    assign candidates = settings.cart_recommendations_products
+    if candidates == blank
+      assign source_collection = settings.cart_recommendations_collection | default: collections.all
+      assign candidates = source_collection.products
+    endif
+    assign cart_product_ids = cart.items | map: 'product_id'
+    assign recommendation_count = 0
+  %}
+  {% capture recommendation_cards %}
+    {% for recommendation in candidates limit: 50 %}
+      {% if recommendation.available == false or recommendation.requires_selling_plan or cart_product_ids contains recommendation.id %}
+        {% continue %}
+      {% endif %}
+      {% liquid
+        assign variant = recommendation.selected_or_first_available_variant
+        assign form_id = 'CartRecommendation-' | append: recommendation.id
+        assign recommendation_count = recommendation_count | plus: 1
+      %}
+      <li class="cart-drawer-recommendations__card">
+        <a class="cart-drawer-recommendations__image" href="{{ recommendation.url }}" aria-label="{{ recommendation.title | escape }}">
+          {% if recommendation.featured_image %}
+            {{ recommendation.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '80, 160, 240', sizes: '80px', alt: recommendation.title }}
+          {% else %}
+            {{ 'product-1' | placeholder_svg_tag }}
+          {% endif %}
+        </a>
+        <div class="cart-drawer-recommendations__details">
+          <a class="cart-drawer-recommendations__title" href="{{ recommendation.url }}">{{ recommendation.title | escape }}</a>
+          {% render 'price', product_resource: recommendation, show_unit_price: true %}
+        </div>
+          <product-form-component id="{{ form_id }}-component" data-product-id="{{ recommendation.id }}" data-section-id="cart-drawer-section" on:submit="/handleSubmit">
+            <div class="visually-hidden" ref="liveRegion" aria-live="polite" role="status" aria-atomic="true"></div>
+            {% form 'product', recommendation, id: form_id, data-type: 'add-to-cart-form' %}
+              <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+              <input type="hidden" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}">
+              {% assign add_text = 'joyo_cart_recommendations.add' | t %}
+              {% render 'add-to-cart-button', product: recommendation, can_add_to_cart: true, add_to_cart_text: add_text, show_icon: false, class: 'cart-drawer-recommendations__button' %}
+              <span class="cart-drawer-recommendations__error hidden" ref="addToCartTextError"><span class="svg-wrapper">{{ 'icon-error.svg' | inline_asset_content }}</span> </span>
+            {% endform %}
+          </product-form-component>
+      </li>
+      {% if recommendation_count >= 8 %}{% break %}{% endif %}
+    {% endfor %}
+  {% endcapture %}
+  {% if recommendation_count > 0 %}
+    {% render 'add-to-cart-button-styles' %}
+    <cart-drawer-recommendations class="cart-drawer-recommendations" aria-labelledby="cart-recommendations-heading">
+      <div class="cart-drawer-recommendations__header">
+        <h3 id="cart-recommendations-heading" class="cart-drawer-recommendations__heading">{{ settings.cart_recommendations_heading | escape }}</h3>
+        {% if recommendation_count > 1 %}
+          <div class="cart-drawer-recommendations__controls">
+            <button class="cart-drawer-recommendations__arrow" type="button" ref="previous" on:click="/previous" aria-label="{{ 'joyo_cart_recommendations.previous' | t }}" aria-controls="cart-recommendations-list"><span aria-hidden="true">{{ 'icon-chevron-left.svg' | inline_asset_content }}</span></button>
+            <button class="cart-drawer-recommendations__arrow" type="button" ref="next" on:click="/next" aria-label="{{ 'joyo_cart_recommendations.next' | t }}" aria-controls="cart-recommendations-list"><span aria-hidden="true">{{ 'icon-chevron-right.svg' | inline_asset_content }}</span></button>
+          </div>
+        {% endif %}
+      </div>
+      <ul id="cart-recommendations-list" class="cart-drawer-recommendations__list" ref="list" tabindex="0" aria-labelledby="cart-recommendations-heading">{{ recommendation_cards }}</ul>
+    </cart-drawer-recommendations>
+  {% endif %}
+{% endif %}

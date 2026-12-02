@@ -1,0 +1,28 @@
+{% doc %}
+  An Image Fold accordion item with native keyboard and exclusive disclosure behavior.
+  @example Add an Item inside Image Fold and enter its title and rich text content.
+{% enddoc %}
+<details class="image-fold__item" name="ImageFold-{{ section.id }}"{% if block.settings.open_by_default %} open{% endif %} {{ block.shopify_attributes }}>
+  <summary class="image-fold__summary">
+    <span>{{ block.settings.title | escape }}</span>
+    <svg class="image-fold__icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="image-fold__icon-vertical" d="M8 2v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </summary>
+  {% if block.settings.content != blank %}<div class="image-fold__content rte">{{ block.settings.content }}</div>{% endif %}
+</details>
+
+{% schema %}
+{
+  "name": "t:joyo_image_fold.item",
+  "tag": null,
+  "settings": [
+    {"type":"text","id":"title","label":"t:settings.heading","default":"Item"},
+    {"type":"richtext","id":"content","label":"t:settings.text"},
+    {"type":"checkbox","id":"open_by_default","label":"t:joyo_product_intro_faq.open","default":false}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_image_fold.item"
+    }
+  ]
+}
+{% endschema %}

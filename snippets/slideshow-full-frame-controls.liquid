@@ -1,0 +1,57 @@
+{%- doc -%}
+  Groups full-frame slideshow pagination and arrows, with optional autoplay controls.
+
+  @param {object} settings - Slideshow section settings
+  @param {number} item_count - Total number of slides
+  @param {boolean} autoplay - Whether to show play and pause controls
+
+  @example
+  {% render 'slideshow-full-frame-controls', settings: section.settings, item_count: section.blocks.size, autoplay: autoplay %}
+{%- enddoc -%}
+
+{% if settings.slideshow_controls_style != 'none' or settings.icons_style != 'none' or autoplay %}
+  <slideshow-controls
+    ref="slideshowControls"
+    class="container-background-image__slideshow-controls"
+    pagination-position="center"
+    controls-on-media
+  >
+    <div class="container-background-image__slideshow-navigation">
+      {% if settings.icons_style != 'none' %}
+        {% render 'slideshow-arrow', action: 'previous', icon_style: 'chevron_compact' %}
+      {% endif %}
+      {% if settings.slideshow_controls_style == 'counter' %}
+        <div class="container-background-image__slideshow-counter" dir="ltr">
+          <span class="container-background-image__slideshow-current" ref="current" data-counter-digits="2">01</span>
+          <span class="container-background-image__slideshow-total">/ {% if item_count < 10 %}0{% endif %}{{ item_count }}</span>
+        </div>
+      {% elsif settings.slideshow_controls_style == 'dots' %}
+        <ol class="container-background-image__slideshow-dots">
+          {% for i in (1..item_count) %}
+            <li>
+              <button
+                type="button"
+                class="container-background-image__slideshow-dot button-unstyled"
+                ref="dots[]"
+                on:click="/select/{{ forloop.index0 }}"
+                aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+                {% if forloop.first %}aria-selected="true"{% endif %}
+              ></button>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+      {% if settings.icons_style != 'none' %}
+        {% render 'slideshow-arrow', action: 'next', icon_style: 'chevron_compact' %}
+      {% endif %}
+    </div>
+    {% if autoplay %}
+      <button type="button" class="container-background-image__slideshow-playback button-unstyled icon-pause" aria-label="{{ 'accessibility.slideshow_pause' | t }}" on:click="/pause">
+        {{ 'icon-pause.svg' | inline_asset_content }}
+      </button>
+      <button type="button" class="container-background-image__slideshow-playback button-unstyled icon-play" aria-label="{{ 'accessibility.slideshow_play' | t }}" on:click="/play">
+        {{ 'icon-play.svg' | inline_asset_content }}
+      </button>
+    {% endif %}
+  </slideshow-controls>
+{% endif %}

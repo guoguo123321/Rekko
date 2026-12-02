@@ -1,0 +1,30 @@
+{%- doc -%}
+  Renders the CSS variables for the `gap` styles needed for responsive scaling.
+  Intended for use with the `gap-style` class.
+
+  @param {string} value - A gap in pixels (unitless) or a CSS length/expression.
+  @param {string} [name] - The name of the CSS variable to set. Default: 'gap'
+  @param {number} [scale_min] - Value above which gap scaling will be applied. Default: 20
+  @param {boolean} [disable_scaling] - If true, disables scaling and outputs the original value.
+
+  @example
+  <div class="gap-style" style="{% render 'gap-style', value: block.settings.gap %}">
+{%- enddoc -%}
+
+{%- liquid
+  assign min = scale_min | default: 24
+  assign name = name | default: 'gap'
+  assign gap_value = value | append: '' | strip
+  assign gap_suffix = gap_value | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' | remove: '+'
+  assign numeric_value = gap_value | plus: 0
+-%}
+
+{%- if value != blank -%}
+  {%- if gap_suffix != blank -%}
+    --{{ name }}: {{ gap_value | escape }};
+  {%- elsif disable_scaling != true and numeric_value > min -%}
+    --{{ name }}: max({{ min }}px, calc(var(--gap-scale, 1.0) * {{ numeric_value }}px));
+  {%- else -%}
+    --{{ name }}: {{ numeric_value }}px;
+  {%- endif -%}
+{%- endif -%}

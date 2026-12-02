@@ -1,0 +1,184 @@
+{% doc %}
+  Product Meet image with the same media, width, alignment and padding settings as Shipping.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  assign media_margin = '0 auto'
+  case block.settings.alignment
+    when 'center'
+      assign media_margin = 'auto'
+    when 'right'
+      assign media_margin = 'auto 0'
+  endcase
+%}
+<div class="product-meet__image product-meet__padding" style="--product-meet-image-width: {{ block.settings.width | default: '100%' | escape }}; --product-meet-padding-top: {{ block.settings['padding-block-start'] }}px; --product-meet-padding-bottom: {{ block.settings['padding-block-end'] }}px; --product-meet-padding-left: {{ block.settings['padding-inline-start'] }}px; --product-meet-padding-right: {{ block.settings['padding-inline-end'] }}px; --product-meet-padding-top-mobile: {{ block.settings.padding_top_mobile }}px; --product-meet-padding-bottom-mobile: {{ block.settings.padding_bottom_mobile }}px; --product-meet-padding-left-mobile: {{ block.settings.padding_left_mobile }}px; --product-meet-padding-right-mobile: {{ block.settings.padding_right_mobile }}px;" {{ block.shopify_attributes }}>
+  <div class="product-meet__media" style="margin-inline: {{ media_margin }};">
+    {% if block.settings.media_type == 'svg' %}
+      {{ block.settings.svg_html }}
+    {% elsif image != blank %}
+      {{ image | image_url: width: 1600 | image_tag: widths: '320, 480, 640, 800, 1200, 1600', sizes: 'auto, 100vw', loading: loading, class: 'product-meet__logo' }}
+    {% else %}
+      {{ 'image' | placeholder_svg_tag: 'product-meet__logo' }}
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:settings.image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "t:joyo_logo_list.media_type",
+      "default": "image",
+      "options": [
+        {
+          "value": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "value": "svg",
+          "label": "t:joyo_logo_list.svg"
+        }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image",
+      "visible_if": "{{ block.settings.media_type == 'image' }}"
+    },
+    {
+      "type": "html",
+      "id": "svg_html",
+      "label": "t:joyo_logo_list.html",
+      "visible_if": "{{ block.settings.media_type == 'svg' }}"
+    },
+    {
+      "type": "text",
+      "id": "width",
+      "label": "t:settings.width",
+      "default": "100%"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:settings.image"
+    }
+  ]
+}
+{% endschema %}

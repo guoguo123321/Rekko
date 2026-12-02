@@ -1,0 +1,33 @@
+{% doc %}
+  A purchase channel and rich-text contact information, matched to a category by name.
+  @example Add several items with the same category to show multiple purchase channels.
+{% enddoc %}
+<article class="contact-center__item" data-contact-item data-default-selected="{{ block.settings.default_selected }}" data-category="{{ block.settings.category | strip | downcase | escape }}" {{ block.shopify_attributes }}>
+  <div class="contact-center__purchase">
+    <span class="visually-hidden">{{ section.settings.purchase_heading | escape }}:</span>
+    {{ block.settings.purchase_channel | default: block.settings.category | escape }}
+  </div>
+  <div class="contact-center__information">
+    <span class="visually-hidden">{{ section.settings.contact_heading | escape }}:</span>
+    {% if block.settings.contact_information != blank %}<div class="contact-center__text rte">{{ block.settings.contact_information }}</div>{% endif %}
+    {% if block.settings.additional_information != blank %}<div class="contact-center__text contact-center__text--additional rte">{{ block.settings.additional_information }}</div>{% endif %}
+  </div>
+</article>
+{% schema %}
+{
+  "name": "t:joyo_contact_center.item",
+  "tag": null,
+  "settings": [
+    {"type":"checkbox","id":"default_selected","label":"t:joyo_contact_center.default_selected","info":"t:joyo_contact_center.default_selected_info","default":false},
+    {"type":"text","id":"category","label":"t:joyo_contact_center.match_category","info":"t:joyo_contact_center.match_info","default":"Official Website"},
+    {"type":"text","id":"purchase_channel","label":"t:joyo_contact_center.purchase_channel","default":"Official Website"},
+    {"type":"richtext","id":"contact_information","label":"t:joyo_contact_center.contact_heading","default":"<p>For after-sales support, please use the contact form below.</p>"},
+    {"type":"richtext","id":"additional_information","label":"t:joyo_contact_center.additional_information"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_contact_center.item"
+    }
+  ]
+}
+{% endschema %}

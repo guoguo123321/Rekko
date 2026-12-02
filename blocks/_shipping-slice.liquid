@@ -1,0 +1,111 @@
+{% doc %}
+  A Shipping Slice containing editable service media, theme Text and Button blocks.
+  @example Rendered as a dynamic child of the Shipping section.
+{% enddoc %}
+<div class="swiper-slide shipping__slice" {{ block.shopify_attributes }}>
+  <div class="shipping__card">
+    <div class="shipping__slice-content shipping__padding" style="--shipping-padding-top: {{ block.settings['padding-block-start'] }}px; --shipping-padding-bottom: {{ block.settings['padding-block-end'] }}px; --shipping-padding-left: {{ block.settings['padding-inline-start'] }}px; --shipping-padding-right: {{ block.settings['padding-inline-end'] }}px; --shipping-padding-top-mobile: {{ block.settings.padding_top_mobile }}px; --shipping-padding-bottom-mobile: {{ block.settings.padding_bottom_mobile }}px; --shipping-padding-left-mobile: {{ block.settings.padding_left_mobile }}px; --shipping-padding-right-mobile: {{ block.settings.padding_right_mobile }}px;">{% content_for 'blocks' %}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_shipping.slice",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_shipping-image"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "button"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_shipping.slice",
+      "blocks": {
+        "image": {
+          "type": "_shipping-image",
+          "settings": {
+            "media_type": "svg",
+            "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"/><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"/><path d=\"M32 4V1\"/></svg>",
+            "width": "clamp(40px,3.666667vw,44px)",
+            "padding-block-end": 30,
+            "padding_bottom_mobile": 24
+          }
+        },
+        "title": {
+          "type": "text",
+          "settings": {
+            "text": "<h3><strong>Official Direct Warranty</strong></h3>",
+            "width": "100%",
+            "max_width": "none",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-18)",
+            "line_height": "custom",
+            "line_height_custom": "1.35",
+            "text_color": "#171932",
+            "padding-block-end": 8,
+            "padding_bottom_mobile": 8
+          }
+        },
+        "description": {
+          "type": "text",
+          "settings": {
+            "text": "<p>12-Month Official Warranty & Direct Factory Technical Support</p>",
+            "width": "100%",
+            "max_width": "none",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-14)",
+            "line_height": "custom",
+            "line_height_custom": "1.35",
+            "text_color": "#666666"
+          }
+        },
+        "link": {
+          "type": "button",
+          "settings": {
+            "label": "Learn More",
+            "style_class": "button-unstyled",
+            "type_preset": "custom",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-14)",
+            "link_text_color": "#171932"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "title",
+        "description",
+        "link"
+      ]
+    }
+  ]
+}
+{% endschema %}

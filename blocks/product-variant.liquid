@@ -1,0 +1,177 @@
+{% doc %}
+  Product variant group with independently editable desktop and mobile padding.
+  @example Add alongside Product purchase inside Product information Details.
+{% enddoc %}
+<div class="product-variant" style="{% render 'responsive-padding-style', settings: block.settings %}" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .product-variant {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    padding-block: var(--joyo-padding-top-desktop, 0px) var(--joyo-padding-bottom-desktop, 0px);
+    padding-inline: var(--joyo-padding-left-desktop, 0px) var(--joyo-padding-right-desktop, 0px);
+  }
+  @media screen and (max-width: 749px) {
+    .product-variant {
+      padding-block: var(--joyo-padding-top-mobile, 0px) var(--joyo-padding-bottom-mobile, 0px);
+      padding-inline: var(--joyo-padding-left-mobile, 0px) var(--joyo-padding-right-mobile, 0px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product variant",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "bought-together"
+    },
+    {
+      "type": "variant-picker"
+    },
+    {
+      "type": "buy-buttons"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product variant",
+      "blocks": {
+        "variant_picker": {
+          "type": "variant-picker",
+          "settings": {
+            "variant_style": "cards"
+          }
+        },
+        "bought_together": {
+          "type": "bought-together"
+        },
+        "buy_buttons": {
+          "type": "buy-buttons",
+          "settings": {
+            "pill_layout": true
+          },
+          "blocks": {
+            "quantity": {
+              "type": "quantity",
+              "static": true
+            },
+            "add-to-cart": {
+              "type": "add-to-cart",
+              "static": true
+            },
+            "accelerated-checkout": {
+              "type": "accelerated-checkout",
+              "static": true,
+              "settings": {
+                "checkout_mode": "buy_now"
+              }
+            }
+          }
+        }
+      },
+      "block_order": [
+        "variant_picker",
+        "bought_together",
+        "buy_buttons"
+      ]
+    }
+  ]
+}
+{% endschema %}

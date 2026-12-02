@@ -1,0 +1,89 @@
+{% comment %}
+  Video show: Image swiper layout with a single click-to-play video and editable Header.
+  @example Add Video show, select an uploaded video and optional desktop/mobile covers.
+{% endcomment %}
+<script src="{{ 'media.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign poster = section.settings.poster | default: section.settings.video.preview_image | default: section.settings.poster_mobile
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div class="video-show__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} video-show__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --video-show-width: {{ section.settings.custom_width | escape }}; --video-show-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --video-show-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px; --video-show-ratio: {{ poster.aspect_ratio | default: section.settings.video.aspect_ratio | default: 2.125 }}; --video-show-shade: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+>
+  <div class="video-show__header">{% content_for 'block', type: '_product-list-content', id: 'static-header' %}</div>
+  <deferred-media class="video-show__media">
+    <button class="video-show__poster button-unstyled deferred-media__poster-button" type="button" ref="deferredMediaPlayButton" on:click="/showDeferredMedia" aria-label="{{ 'accessibility.play_video' | t | escape }}"{% if section.settings.video == blank %} disabled{% endif %}>
+      {% if poster != blank %}
+        <picture class="video-show__picture">
+          {% if section.settings.poster_mobile != blank %}
+            <source media="(max-width: 749px)" srcset="{{ section.settings.poster_mobile | image_url: width: 750 }} 750w, {{ section.settings.poster_mobile | image_url: width: 1500 }} 1500w" sizes="100vw" width="{{ section.settings.poster_mobile.width }}" height="{{ section.settings.poster_mobile.height }}">
+          {% endif %}
+          {{ poster | image_url: width: 3840 | image_tag: widths: '480, 750, 1100, 1500, 2000, 3000, 3840', sizes: '100vw', loading: loading, class: 'video-show__image' }}
+        </picture>
+      {% else %}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'video-show__image' }}
+      {% endif %}
+      <span class="video-show__shade"></span>
+      <svg class="video-show__icon" width="60" height="60" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="23" cy="23" r="22.233333" fill="#000" fill-opacity="0.5" stroke="currentColor" stroke-width="1.533333"/>
+        <path d="M17.5864 13.9637V32.0056L33.2131 22.9846Z" fill="currentColor"/>
+      </svg>
+    </button>
+    {% if section.settings.video != blank %}
+      <template>{{ section.settings.video | video_tag: image_size: '2000x', autoplay: true, loop: false, muted: false, controls: true, playsinline: true, preload: 'none', tabindex: '0' }}</template>
+      <noscript>{{ section.settings.video | video_tag: image_size: '2000x', autoplay: false, controls: true, playsinline: true, preload: 'none' }}</noscript>
+    {% endif %}
+  </deferred-media>
+</div>
+{% render 'deferred-media-video-styles' %}
+
+{% schema %}
+{
+  "name": "t:joyo_video_show.name",
+  "class": "video-show",
+  "tag": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"container","options":[
+      {"value":"full","label":"t:options.full"},
+      {"value":"container","label":"t:joyo_image_swiper.container"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"video","id":"video","label":"t:settings.video"},
+    {"type":"image_picker","id":"poster","label":"t:joyo_video.poster"},
+    {"type":"image_picker","id":"poster_mobile","label":"t:joyo_video.poster_mobile"},
+    {"type":"range","id":"overlay_opacity","label":"t:settings.overlay_opacity","min":0,"max":100,"step":1,"unit":"%","default":50},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [{
+    "name":"t:joyo_video_show.name",
+    "category":"t:categories.banners",
+    "blocks": {
+      "static-header": {
+        "type":"_product-list-content",
+        "name":"t:names.header",
+        "static":true,
+        "settings":{"width":"fill","padding-block-end":60,"padding_bottom_mobile":30}
+      }
+    }
+  }]
+}
+{% endschema %}

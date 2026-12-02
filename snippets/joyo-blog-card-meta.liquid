@@ -1,0 +1,38 @@
+{% doc %}
+  Renders real article metadata as compact Blog posts card badges.
+  @param {object} article - Published article
+  @param {object} settings - Details block settings
+  @param {string} attributes - Theme editor block attributes
+  @example
+  {% render 'joyo-blog-card-meta', article: article, settings: block.settings, attributes: block.shopify_attributes %}
+{% enddoc %}
+{% liquid
+  # Estimate a range at 150–250 words per minute for the English-language blog.
+  assign word_count = article.content | strip_html | strip_newlines | split: ' ' | size
+  assign minutes_min = word_count | divided_by: 250.0 | ceil | at_least: 1
+  assign minimum_max = minutes_min | plus: 1
+  assign minutes_max = word_count | divided_by: 150.0 | ceil | at_least: minimum_max
+  assign date_format = 'joyo_blog_center.date_format' | t
+%}
+{% if settings.show_read_time or settings.show_date or settings.show_author %}
+  <div class="blog-posts__meta spacing-style" style="{% render 'spacing-padding', settings: settings %}{% if settings.text_color != blank %} --blog-posts-meta-color: {{ settings.text_color }};{% endif %}" {{ attributes }}>
+    {% if settings.show_read_time %}
+      <span class="blog-posts__badge">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><circle cx="8" cy="9" r="5" stroke="currentColor"/><path d="M6 1h4M8 6v3l2 1M12 4l1-1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {{ 'joyo_blog_posts.read_time_range' | t: minimum: minutes_min, maximum: minutes_max }}
+      </span>
+    {% endif %}
+    {% if settings.show_author and article.author != blank %}
+      <span class="blog-posts__badge">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><circle cx="8" cy="4.5" r="2.5" stroke="currentColor"/><path d="M2.5 14v-1a5.5 5.5 0 0 1 11 0v1" stroke="currentColor" stroke-linecap="round"/></svg>
+        {{ article.author | escape }}
+      </span>
+    {% endif %}
+    {% if settings.show_date and article.published_at != blank %}
+      <span class="blog-posts__badge">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor"/><path d="M5 1.5v3M11 1.5v3M2 7h12M5 10h2M9 10h2" stroke="currentColor" stroke-linecap="round"/></svg>
+        <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: date_format }}</time>
+      </span>
+    {% endif %}
+  </div>
+{% endif %}

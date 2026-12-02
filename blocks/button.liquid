@@ -1,0 +1,189 @@
+
+{% liquid
+  assign auto_video_control = false
+  if section.settings.media_type == 'video' and section.settings.video != blank
+    assign auto_video_control = true
+  endif
+  # Slide media belongs to the parent theme block, not the section settings.
+  # The video-control component resolves the current Slide and stays hidden on images.
+  if section.settings.display_mode == 'full_frame'
+    assign auto_video_control = true
+  endif
+%}
+{% render 'button', link: block.settings.link, auto_video_control: auto_video_control %}
+
+{% schema %}
+{
+  "name": "t:names.button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.label",
+      "default": "t:text_defaults.button_label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:settings.link"
+    },
+    {"type":"header","content":"t:joyo_button.player_text"},
+    {"type":"text","id":"video_control_label","label":"t:settings.label","default":"Watch Video"},
+    {"type":"checkbox","id":"button_icon_show","label":"t:joyo_button.show","default":false},
+    {"type":"html","id":"icon_html","label":"t:joyo_button.icon","visible_if":"{{ block.settings.button_icon_show }}","default":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"6\" height=\"10\" viewBox=\"0 0 6 10\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m.75.75 4.5 4.25-4.5 4.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"},
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "t:settings.open_new_tab",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "style_class",
+      "label": "t:settings.style",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.primary"
+        },
+        {
+          "value": "button-secondary",
+          "label": "t:options.secondary"
+        },
+        {
+          "value": "button-unstyled",
+          "label": "t:options.link"
+        },
+        {
+          "value": "button-custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "button",
+      "info": "t:info.edit_button_style_in_theme_settings"
+    },
+    {"type":"text","id":"custom_button_border_radius","label":"t:settings.border_radius","default":"var(--style-border-radius-buttons-primary)","info":"Examples: 12, 12px, 50%, clamp(12px, 2vw, 24px), var(--gap-33)","visible_if":"{{ block.settings.style_class == 'button-custom' }}"},
+    {
+      "type": "header",
+      "content": "t:content.button_colors",
+      "visible_if": "{{ block.settings.style_class == \"button-custom\" }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_background",
+      "label": "t:settings.background",
+      "default": "{{ settings.color_palette.foreground }}",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text",
+      "label": "t:settings.text",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_border",
+      "label": "t:settings.borders",
+      "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color",
+      "label": "t:settings.link_text_color",
+      "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
+    },
+    {"type":"header","content":"t:content.typography"},
+    {"type":"select","id":"type_preset","label":"t:settings.preset","options":[{"value":"rte","label":"t:options.default"},{"value":"custom","label":"t:options.custom"}],"default":"rte"},
+    {"type":"select","id":"font","label":"t:settings.font","options":[{"value":"var(--font-body--family)","label":"t:options.body"},{"value":"var(--font-subheading--family)","label":"t:options.subheading"},{"value":"var(--font-heading--family)","label":"t:options.heading"},{"value":"var(--font-accent--family)","label":"t:options.accent"}],"default":"var(--font-body--family)","visible_if":"{{ block.settings.type_preset == 'custom' }}"},
+    {"type":"select","id":"font_size","label":"t:settings.size","options":[{"value":"","label":"t:options.default"},{"value":"0.625rem","label":"10px"},{"value":"0.75rem","label":"12px"},{"value":"0.875rem","label":"14px"},{"value":"1rem","label":"16px"},{"value":"1.125rem","label":"18px"},{"value":"1.25rem","label":"20px"},{"value":"1.5rem","label":"24px"},{"value":"2rem","label":"32px"},{"value":"2.5rem","label":"40px"},{"value":"3rem","label":"48px"},{"value":"3.5rem","label":"56px"},{"value":"4.5rem","label":"72px"},{"value":"5.5rem","label":"88px"},{"value":"7.5rem","label":"120px"},{"value":"9.5rem","label":"152px"},{"value":"11.5rem","label":"184px"},{"value":"custom","label":"t:options.custom"}],"default":"1rem","visible_if":"{{ block.settings.type_preset == 'custom' }}"},
+    {"type":"text","id":"font_size_custom","label":"t:settings.joyo_custom_font_size","default":"16","info":"t:info.joyo_custom_font_size_info","visible_if":"{{ block.settings.type_preset == 'custom' and block.settings.font_size == 'custom' }}"},
+    {"type":"select","id":"line_height","label":"t:settings.line_height","options":[{"value":"tight","label":"t:options.tight"},{"value":"normal","label":"t:options.normal"},{"value":"loose","label":"t:options.loose"},{"value":"custom","label":"t:options.custom"}],"default":"normal","visible_if":"{{ block.settings.type_preset == 'custom' }}"},
+    {"type":"text","id":"line_height_custom","label":"t:settings.joyo_custom_line_height","default":"1.5","info":"t:info.joyo_custom_line_height_info","visible_if":"{{ block.settings.type_preset == 'custom' and block.settings.line_height == 'custom' }}"},
+    {
+      "type": "header",
+      "content": "t:content.size"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:settings.width_desktop",
+      "options": [
+        {
+          "value": "fit-content",
+          "label": "t:options.fit_content"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "fit-content"
+    },
+    {
+      "type": "range",
+      "id": "custom_width",
+      "label": "t:settings.custom_width",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ block.settings.width == \"custom\" }}"
+    },
+    {
+      "type": "select",
+      "id": "width_mobile",
+      "label": "t:settings.width_mobile",
+      "options": [
+        {
+          "value": "fit-content",
+          "label": "t:options.fit_content"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "fit-content"
+    },
+    {
+      "type": "range",
+      "id": "custom_width_mobile",
+      "label": "t:settings.custom_width",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ block.settings.width_mobile == \"custom\" }}"
+    },    {"type":"header","content":"t:content.padding"},
+    {"type":"checkbox","id":"enable_custom_padding","label":"t:settings.joyo_enable_custom_padding","info":"t:info.joyo_enable_custom_padding","default":false},
+    {"type":"header","content":"t:content.padding_desktop","visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":16,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":16,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":24,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":24,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"header","content":"t:content.joyo_padding_mobile","visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":16,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":16,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":24,"visible_if":"{{ block.settings.enable_custom_padding }}"},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":24,"visible_if":"{{ block.settings.enable_custom_padding }}"}
+  ],
+  "presets": [
+    {
+      "name": "t:names.button",
+      "category": "t:categories.basic",
+      "settings": {
+        "link": "shopify://collections/all"
+      }
+    }
+  ]
+}
+{% endschema %}

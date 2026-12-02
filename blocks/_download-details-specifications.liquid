@@ -1,0 +1,18 @@
+{% doc %}
+  Download Details editable specifications.
+  @example Used by the Download Details section.
+{% enddoc %}
+<div class="download-details__specifications" {{ block.shopify_attributes }}>{% content_for 'blocks' %}</div>
+{% schema %}
+{
+  "name": "t:joyo_download_details.specifications",
+  "tag": null,
+  "blocks": [
+    {"type":"_download-details-specification"}
+  ],
+  "settings": [],
+  "presets": [
+    {"name":"t:joyo_download_details.specifications"}
+  ]
+}
+{% endschema %}

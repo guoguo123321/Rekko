@@ -1,0 +1,509 @@
+{% comment %}
+  Wind Swiper: click an image strip to expand it and reveal its artist quote.
+  @example Add Wind Swiper and configure the Header and artist images in the editor.
+{% endcomment %}
+<script src="{{ 'wind-swiper.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<wind-swiper-component class="wind-swiper__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} wind-swiper__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --wind-swiper-width: {{ section.settings.custom_width | escape }}; --wind-swiper-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --wind-swiper-top-mobile: {{ section.settings.padding_top_mobile }}px; --wind-swiper-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="wind-swiper__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div class="wind-swiper__track">{% content_for 'blocks' %}</div>
+</wind-swiper-component>
+
+{% schema %}
+{
+  "name": "t:joyo_wind_swiper.name",
+  "class": "wind-swiper",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_wind-swiper-slide"
+    }
+  ],
+  "settings": [
+    {"type":"select","id":"layout","label":"t:settings.layout","options":[{"value":"full","label":"t:options.full"},{"value":"container","label":"t:joyo_image_swiper.container"},{"value":"custom","label":"t:joyo_image_swiper.custom"}],"default":"container"},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:joyo_wind_swiper.tablet_padding","min":0,"max":150,"step":2,"unit":"px","default":70}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_wind_swiper.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Acclaimed By Pros</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>See what artists are saying about this product</p>",
+                "type_preset": "paragraph",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "description"
+          ]
+        },
+        "artist_1": {
+          "type": "_wind-swiper-slide",
+          "settings": {},
+          "blocks": {
+            "quote": {
+              "type": "text",
+              "settings": {
+                "text": "<p><strong>Quote</strong></p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "author": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Artist name</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ff8c43",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "quote",
+            "author"
+          ]
+        },
+        "artist_2": {
+          "type": "_wind-swiper-slide",
+          "settings": {},
+          "blocks": {
+            "quote": {
+              "type": "text",
+              "settings": {
+                "text": "<p><strong>Quote</strong></p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "author": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Artist name</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ff8c43",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "quote",
+            "author"
+          ]
+        },
+        "artist_3": {
+          "type": "_wind-swiper-slide",
+          "settings": {},
+          "blocks": {
+            "quote": {
+              "type": "text",
+              "settings": {
+                "text": "<p><strong>Quote</strong></p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "author": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Artist name</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ff8c43",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "quote",
+            "author"
+          ]
+        },
+        "artist_4": {
+          "type": "_wind-swiper-slide",
+          "settings": {},
+          "blocks": {
+            "quote": {
+              "type": "text",
+              "settings": {
+                "text": "<p><strong>Quote</strong></p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "author": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Artist name</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ff8c43",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "quote",
+            "author"
+          ]
+        },
+        "artist_5": {
+          "type": "_wind-swiper-slide",
+          "settings": {},
+          "blocks": {
+            "quote": {
+              "type": "text",
+              "settings": {
+                "text": "<p><strong>Quote</strong></p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "author": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Artist name</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ff8c43",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "quote",
+            "author"
+          ]
+        },
+        "artist_6": {
+          "type": "_wind-swiper-slide",
+          "settings": {},
+          "blocks": {
+            "quote": {
+              "type": "text",
+              "settings": {
+                "text": "<p><strong>Quote</strong></p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-24)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ffffff",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            },
+            "author": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Artist name</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-16)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ff8c43",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "quote",
+            "author"
+          ]
+        }
+      },
+      "block_order": [
+        "artist_1",
+        "artist_2",
+        "artist_3",
+        "artist_4",
+        "artist_5",
+        "artist_6"
+      ]
+    }
+  ]
+}
+{% endschema %}

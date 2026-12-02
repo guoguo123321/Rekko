@@ -1,0 +1,35 @@
+{% doc %}
+  Renders a social icon redrawn from the JOYO references on a centered 24px canvas.
+  Other platforms use the theme's existing icon paths.
+
+  @param {string} platform - Social platform name.
+  @param {boolean} [footer_button] - Render the Facebook and Youtube footer badges.
+
+  @example
+  {% render 'joyo-social-icon', platform: 'instagram' %}
+{% enddoc %}
+
+{%- case platform -%}
+  {%- when 'facebook' -%}
+    {%- if footer_button -%}
+      {{- 'icon-social-facebook-button.svg' | inline_asset_content -}}
+    {%- else -%}
+      {{- 'icon-social-facebook.svg' | inline_asset_content -}}
+    {%- endif -%}
+  {%- when 'instagram' -%}
+    {{- 'icon-social-instagram.svg' | inline_asset_content -}}
+  {%- when 'youtube' -%}
+    {%- if footer_button -%}
+      {{- 'icon-social-youtube-button.svg' | inline_asset_content -}}
+    {%- else -%}
+      {{- 'icon-social-youtube.svg' | inline_asset_content -}}
+    {%- endif -%}
+  {%- when 'tiktok' -%}
+    {{- 'icon-social-tiktok.svg' | inline_asset_content -}}
+  {%- when 'linkedin' -%}
+    {{- 'icon-social-linkedin.svg' | inline_asset_content -}}
+  {%- else -%}
+    <svg class="social-icons__icon icon-default" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+      {%- render 'icon', icon: platform -%}
+    </svg>
+{%- endcase -%}

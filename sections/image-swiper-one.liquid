@@ -1,0 +1,227 @@
+{% comment %}
+  Video-style media carousel with editable Image / Video slides and reusable arrows.
+  @example Add Image swiper one in the theme editor and configure each Slide.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'image-swiper-one.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<image-swiper-one-component
+  data-reveal-type="video"
+  class="image-swiper-one__section section section--{{ section_width }} spacing-style disable-section-top-offset{% if section.settings.layout == 'custom' %} image-swiper-one__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --video-content-width: {{ section.settings.custom_width | escape }}; --video-radius: {{ section.settings.corner_radius | escape }}; --video-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --video-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <div class="image-swiper-one__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div class="image-swiper-one__stage">
+    <div id="ImageSwiperOne-{{ section.id }}" class="swiper image-swiper-one__viewport" tabindex="0" role="region" aria-label="{{ 'joyo_image_swiper.carousel' | t | escape }}">
+      <div class="swiper-wrapper">{% content_for 'blocks' %}</div>
+    </div>
+    <div class="image-swiper-one__navigation" style="color: {{ section.settings.arrow_color }};">
+      {% assign carousel_id = 'ImageSwiperOne-' | append: section.id %}
+      {% render 'carousel-direction-buttons', controls_id: carousel_id %}
+    </div>
+  </div>
+</image-swiper-one-component>
+
+{% schema %}
+{
+  "name": "t:joyo_image_swiper_one.name",
+  "class": "image-swiper-one",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "full"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"text","id":"corner_radius","label":"t:joyo_video.corner_radius","default":"0px"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"color","id":"arrow_color","label":"t:settings.color","default":"#fcfcfc"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_image_swiper_one.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          }
+        },
+        "slide_1": {
+          "type": "_image-swiper-one-slide",
+          "settings": {
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "padding-inline-start": 100,
+            "padding-inline-end": 100,
+            "padding-block-start": 48,
+            "padding-block-end": 48,
+            "heading_html": "max-width: 720px; margin-inline-start: 0;",
+            "description_html": "max-width: 100%;",
+            "media_type": "image"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "text": "<h2>Put a Complete Practice, Jam &amp; Recording Rig Right at Your Feet.</h2>",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-36)",
+                "line_height": "custom",
+                "line_height_custom": "1.25",
+                "text_color": "#ffffff",
+                "max_width": "none"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>JAM BUDDY II seamlessly integrates a stereo monitor amp, 14 classic amp models, 9 studio effects, 36 drum patterns, a 30s phrase looper, Bluetooth audio playback, and USB-C OTG lossless recording into a 940g floorboard powerhouse.</p>",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "text_color": "#ffffff",
+                "max_width": "none"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text"
+          ],
+          "name": "t:names.slide"
+        },
+        "slide_2": {
+          "type": "_image-swiper-one-slide",
+          "settings": {
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "padding-inline-start": 100,
+            "padding-inline-end": 100,
+            "padding-block-start": 48,
+            "padding-block-end": 48,
+            "heading_html": "max-width: 720px; margin-inline-start: 0;",
+            "description_html": "max-width: 100%;",
+            "media_type": "image"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "text": "<h2>Put a Complete Practice, Jam &amp; Recording Rig Right at Your Feet.</h2>",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-36)",
+                "line_height": "custom",
+                "line_height_custom": "1.25",
+                "text_color": "#ffffff",
+                "max_width": "none"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>JAM BUDDY II seamlessly integrates a stereo monitor amp, 14 classic amp models, 9 studio effects, 36 drum patterns, a 30s phrase looper, Bluetooth audio playback, and USB-C OTG lossless recording into a 940g floorboard powerhouse.</p>",
+                "type_preset": "custom",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-14)",
+                "line_height": "custom",
+                "line_height_custom": "1.5",
+                "text_color": "#ffffff",
+                "max_width": "none"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text"
+          ],
+          "name": "t:names.slide"
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_image-swiper-one-slide"
+    }
+  ]
+}
+{% endschema %}

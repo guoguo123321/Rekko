@@ -1,0 +1,396 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+ {
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "title": {
+          "type": "_page-title",
+          "name": "t:names.title",
+          "settings": {
+            "width": "100%",
+            "max_width": "normal",
+            "max_width_custom": "600px",
+            "alignment": "center",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "font_size_custom": "16",
+            "line_height": "normal",
+            "line_height_custom": "1.5",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        },
+        "content": {
+          "type": "_page-body-text",
+          "name": "t:names.content",
+          "settings": {
+            "width": "100%",
+            "max_width": "narrow",
+            "max_width_custom": "600px",
+            "alignment": "center",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "font_size_custom": "16",
+            "line_height": "normal",
+            "line_height_custom": "1.5",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "title",
+        "content"
+      ],
+      "disabled": true,
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 40,
+        "padding-block-end": 0
+      }
+    },
+    "contact_center": {
+      "type": "contact-center",
+      "blocks": {
+        "website": {
+          "type": "_contact-center-item",
+          "settings": {
+            "default_selected": false,
+            "category": "Official Website",
+            "purchase_channel": "Official Website",
+            "contact_information": "<p>Company Name: Shenzhen Technology Co., Ltd.&nbsp;</p><p>Telephone: +1234567 (Customer Service Hotline: +86 1234567)</p><p>Working Hours: Monday – Friday, 9:00 AM – 6:00 PM (GMT+8)</p>",
+            "additional_information": ""
+          },
+          "blocks": {}
+        },
+        "amazon": {
+          "type": "_contact-center-item",
+          "settings": {
+            "default_selected": true,
+            "category": "Amazon",
+            "purchase_channel": "Amazon",
+            "contact_information": "<p>Submit an after-sales form</p><p>For US (amazon.com) :　 <a href=\"#\">Click Here</a></p><p>For DE (amazon.de) :　 <a href=\"#\">Click Here</a></p><p>For UK (amazon.co.uk) :　 <a href=\"#\">Click Here</a></p>",
+            "additional_information": "<p><a href=\"mailto:support@torraslife.com\">support@torraslife.com</a></p><p>After-sales Service Only for Car Mount:</p><p><a href=\"mailto:torsupport@163.com\">torsupport@163.com</a></p>"
+          },
+          "blocks": {}
+        },
+        "offline": {
+          "type": "_contact-center-item",
+          "settings": {
+            "default_selected": false,
+            "category": "Local Offline Store",
+            "purchase_channel": "Local Offline Store",
+            "contact_information": "<p>For after-sales support, please use the contact form below.</p>",
+            "additional_information": ""
+          },
+          "blocks": {}
+        },
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 24,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 30,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "<h2>Customer Service</h2>",
+                "width": "100%",
+                "max_width": "normal",
+                "max_width_custom": "600px",
+                "alignment": "center",
+                "text_alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-48)",
+                "line_height": "normal",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "<p>Choose the appropriate support channel based on where you purchased your Rekko products.</p>",
+                "width": "fit-content",
+                "max_width": "none",
+                "max_width_custom": "600px",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "normal",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "description"
+          ]
+        },
+        "categories": {
+          "type": "_contact-center-categories",
+          "static": true,
+          "settings": {
+            "categories": "Official Website, Amazon, Local Offline Store"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "website",
+        "amazon",
+        "offline"
+      ],
+      "settings": {
+        "layout": "custom",
+        "custom_width": "1200px",
+        "background_color": "",
+        "purchase_heading": "Where did you buy it?",
+        "contact_heading": "Contact Information",
+        "accent_color": "#ff5b00",
+        "content_gap": 60,
+        "padding_top_desktop": 70,
+        "padding_bottom_desktop": 70,
+        "padding_top_tablet": 50,
+        "padding_bottom_tablet": 50,
+        "padding_top_mobile": 30,
+        "padding_bottom_mobile": 30
+      }
+    },
+    "form": {
+      "type": "section",
+      "blocks": {
+        "text_DeiG8r": {
+          "type": "text",
+          "name": "t:names.heading",
+          "settings": {
+            "content_type": "html",
+            "rich_text": "",
+            "text": "Contact Us",
+            "width": "fit-content",
+            "max_width": "normal",
+            "max_width_custom": "600px",
+            "alignment": "center",
+            "text_alignment": "center",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-32)",
+            "line_height": "normal",
+            "line_height_custom": "1.5",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        },
+        "contact_form_UwiCkQ": {
+          "type": "contact-form",
+          "settings": {
+            "width": "custom",
+            "custom_width": 50,
+            "width_mobile": "custom",
+            "custom_width_mobile": 100,
+            "background_color": "",
+            "input_style": "default",
+            "input_background_color": "{{ settings.color_palette.background }}",
+            "input_text_color": "{{ settings.color_palette.foreground }}",
+            "input_border_color": "{{ settings.color_palette.foreground }}",
+            "border_width": 1,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "show_phone": false
+          },
+          "blocks": {
+            "submit-button": {
+              "type": "contact-form-submit-button",
+              "static": true,
+              "settings": {
+                "label": "Submit",
+                "style_class": "button",
+                "custom_button_background": "{{ settings.color_palette.foreground }}",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
+                "width": "custom",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": []
+        }
+      },
+      "block_order": [
+        "text_DeiG8r",
+        "contact_form_UwiCkQ"
+      ],
+      "name": "t:names.contact_form",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": "32",
+        "section_width": "page-width",
+        "custom_width": "1600px",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "{{ settings.color_palette.background }}",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 32,
+        "padding-block-end": 84,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    }
+  },
+  "order": [
+    "main",
+    "contact_center",
+    "form"
+  ]
+}

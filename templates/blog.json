@@ -1,0 +1,483 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+ {
+  "sections": {
+    "video_joyo": {
+      "type": "video",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "Header",
+          "disabled": true,
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 50,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "<h2>Trusted by Musicians Worldwide</h2>",
+                "width": "100%",
+                "max_width": "normal",
+                "max_width_custom": "600px",
+                "alignment": "left",
+                "text_alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "clamp(22px,3.529vw,48px)",
+                "line_height": "custom",
+                "line_height_custom": "1.0833",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "static-content": {
+          "type": "_video-content",
+          "name": "Slide",
+          "static": true,
+          "settings": {
+            "heading_html": "",
+            "description_html": "",
+            "content_direction": "row",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "center",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "padding-block-start": 48,
+            "padding-block-end": 48,
+            "padding-inline-start": 48,
+            "padding-inline-end": 48,
+            "padding_top_mobile": 48,
+            "padding_bottom_mobile": 96,
+            "padding_left_mobile": 24,
+            "padding_right_mobile": 24
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "name": "Heading",
+              "disabled": true,
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "ABOUT JOYO",
+                "width": "fit-content",
+                "max_width": "normal",
+                "max_width_custom": "600px",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-subheading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.229",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "#ed6f00",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 22,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 12,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            },
+            "text_7PEJbw": {
+              "type": "text",
+              "name": "Heading",
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "<h3>Blog</h3>",
+                "width": "fit-content",
+                "max_width": "normal",
+                "max_width_custom": "600px",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-70)",
+                "line_height": "custom",
+                "line_height_custom": "1.14285",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "{{ settings.color_palette.background }}",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 20,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            },
+            "text": {
+              "type": "text",
+              "disabled": true,
+              "settings": {
+                "content_type": "html",
+                "rich_text": "",
+                "text": "20 Years of Tone Engineering.Built for Working Musicians.",
+                "width": "fit-content",
+                "max_width": "normal",
+                "max_width_custom": "500px",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-20)",
+                "line_height": "custom",
+                "line_height_custom": "1.6",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "{{ settings.color_palette.background }}",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            },
+            "button": {
+              "type": "button",
+              "disabled": true,
+              "settings": {
+                "label": "Learn More",
+                "link": "shopify://collections/all",
+                "video_control_label": "Watch Video",
+                "button_icon_show": false,
+                "icon_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"6\" height=\"10\" viewbox=\"0 0 6 10\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m.75.75 4.5 4.25-4.5 4.25\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+                "open_in_new_tab": false,
+                "style_class": "button-custom",
+                "custom_button_border_radius": "var(--style-border-radius-buttons-primary)",
+                "custom_button_background": "#00000042",
+                "custom_button_text": "{{ settings.color_palette.background }}",
+                "custom_button_border": "{{ settings.color_palette.background }}",
+                "link_text_color": "",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "font_size_custom": "16",
+                "line_height": "normal",
+                "line_height_custom": "1.5",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "enable_custom_padding": true,
+                "padding-block-start": 12,
+                "padding-block-end": 14,
+                "padding-inline-start": 34,
+                "padding-inline-end": 34,
+                "padding_top_mobile": 10,
+                "padding_bottom_mobile": 10,
+                "padding_left_mobile": 24,
+                "padding_right_mobile": 24
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading",
+            "text_7PEJbw",
+            "text",
+            "button"
+          ]
+        }
+      },
+      "name": "Video",
+      "settings": {
+        "layout": "full",
+        "custom_width": "1600px",
+        "background_color": "",
+        "poster": "shopify://shop_images/Rekko-Starting.jpg",
+        "corner_radius": "0",
+        "show_control": true,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "show_story": false,
+        "story_text": "Our Story",
+        "story_color": "#ffffff",
+        "padding-block-start": 0,
+        "padding-block-end": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "blog_center_joyo": {
+      "type": "blog-center",
+      "settings": {
+        "blog": "news",
+        "heading": "Blog Center",
+        "latest_heading": "Latest Posts",
+        "show_read_time": true,
+        "layout": "container",
+        "custom_width": "1600px",
+        "heading_gap": 60,
+        "background_color": "",
+        "tag_background": "#ff5b02",
+        "tag_text": "#ffffff",
+        "padding-block-start": 70,
+        "padding-block-end": 70,
+        "padding_top_tablet": 50,
+        "padding_bottom_tablet": 50,
+        "padding_top_mobile": 30,
+        "padding_bottom_mobile": 30
+      }
+    },
+    "main": {
+      "type": "main-blog",
+      "blocks": {
+        "title": {
+          "type": "text",
+          "name": "t:names.title",
+          "settings": {
+            "content_type": "html",
+            "rich_text": "",
+            "text": "<h1>{{ closest.blog.title }}</h1>",
+            "width": "fit-content",
+            "max_width": "narrow",
+            "max_width_custom": "600px",
+            "alignment": "left",
+            "text_alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "font_size_custom": "16",
+            "line_height": "normal",
+            "line_height_custom": "1.5",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 48,
+            "padding-block-end": 48,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {}
+        },
+        "static-blog-post-card": {
+          "type": "_blog-post-card",
+          "static": true,
+          "settings": {
+            "alignment": "left",
+            "background_color": ""
+          },
+          "blocks": {
+            "image": {
+              "type": "_blog-post-image",
+              "static": true,
+              "settings": {
+                "height": "large",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 4
+              },
+              "blocks": {}
+            },
+            "blog-post-details": {
+              "type": "_blog-post-info-text",
+              "name": "t:names.details",
+              "static": true,
+              "settings": {
+                "show_read_time": true,
+                "show_date": true,
+                "show_author": false,
+                "type_preset": "",
+                "alignment": "left",
+                "text_color": "",
+                "show_alignment": false,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "heading": {
+              "type": "_heading",
+              "name": "t:names.title",
+              "static": true,
+              "settings": {
+                "text": "",
+                "width": "100%",
+                "max_width": "none",
+                "max_width_custom": "600px",
+                "alignment": "left",
+                "text_alignment": "left",
+                "text_color": "",
+                "type_preset": "h4",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "font_size_custom": "16",
+                "line_height": "normal",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "read_only": true,
+                "show_alignment": false,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0,
+                "padding_left_mobile": 0,
+                "padding_right_mobile": 0
+              },
+              "blocks": {}
+            },
+            "content": {
+              "type": "_blog-post-description",
+              "static": true,
+              "settings": {
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "font_size_custom": "16",
+                "line_height": "normal",
+                "line_height_custom": "1.5",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": []
+        }
+      },
+      "block_order": [
+        "title"
+      ],
+      "settings": {
+        "show_more": true,
+        "more_label": "Explore More",
+        "more_link": "",
+        "layout": "container",
+        "custom_width": "1600px",
+        "col_dk": "4",
+        "col_dk_custom": "1.8",
+        "col_tb": "2",
+        "col_tb_custom": "1.5",
+        "col_mb": "1",
+        "col_mb_custom": "1.1",
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 50,
+        "padding-block-end": 70,
+        "padding_top_mobile": 30,
+        "padding_bottom_mobile": 30
+      }
+    }
+  },
+  "order": [
+    "video_joyo",
+    "blog_center_joyo",
+    "main"
+  ]
+}

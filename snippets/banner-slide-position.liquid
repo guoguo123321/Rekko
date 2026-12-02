@@ -1,0 +1,28 @@
+{% doc %}
+  Applies independent desktop/mobile CSS to a banner Slide's inner content.
+  @param {object} settings - Slide settings containing heading_html and description_html.
+  @param {string} slide_id - Unique ID of the Slide wrapper, also substituted for [slide].
+  @example
+  {% render 'banner-slide-position', settings: block.settings, slide_id: slide_id %}
+{% enddoc %}
+{% liquid
+  assign slide_selector = '#' | append: slide_id
+  assign pc_position = settings.heading_html | remove: '<style>' | remove: '</style>' | strip
+  assign mobile_position = settings.description_html | remove: '<style>' | remove: '</style>' | strip
+%}
+{% if pc_position != blank or mobile_position != blank %}
+  {% style %}
+    /* Banner Slide position */
+    {% if pc_position != blank %}
+      @media screen and (min-width: 750px) {
+        {% if pc_position contains '{' %}{{ pc_position | replace: '[slide]', slide_selector }}{% else %}{{ slide_selector }} > .banner-slide-content { {{ pc_position }} }{% endif %}
+      }
+    {% endif %}
+    {% if mobile_position != blank %}
+      @media screen and (max-width: 749px) {
+        {% if mobile_position contains '{' %}{{ mobile_position | replace: '[slide]', slide_selector }}{% else %}{{ slide_selector }} > .banner-slide-content { {{ mobile_position }} }{% endif %}
+      }
+    {% endif %}
+    /* end Banner Slide position */
+  {% endstyle %}
+{% endif %}

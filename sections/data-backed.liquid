@@ -1,0 +1,161 @@
+{% comment %}
+  Data backed: static editable Header and text content using Image swiper's layout controls.
+  @example Add Data backed to a page and edit the Header and text blocks; no carousel is loaded.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div class="data-backed__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} data-backed__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --data-backed-padding-top-tablet: {{ section.settings.padding_top_tablet }}px; --data-backed-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --data-backed-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --data-backed-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --data-backed-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="data-backed__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div class="data-backed__content">{% content_for 'blocks' %}</div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_data_backed.name",
+  "class": "data-backed",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {"type":"text"},
+    {
+      "type": "group"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:joyo_blog.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_data_backed.name",
+      "category": "t:categories.basic",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 20,
+            "padding-block-end": 20,
+            "padding-inline-start": 20,
+            "padding-inline-end": 20,
+            "padding_top_mobile": 16,
+            "padding_bottom_mobile": 16,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "background_color": "#edeff0"
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "clamp(1.5rem,2.667vw,2rem)",
+                "line_height": "custom",
+                "line_height_custom": "1.25",
+                "text_color": "#5e5e5e",
+                "text": "<h2>GCI Outdoor - Dealer Application</h2>"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "description": {
+          "type": "text",
+          "settings": {
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "text_alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "clamp(1rem,2vw,1.5rem)",
+            "line_height": "custom",
+            "line_height_custom": "1.5",
+            "text_color": "#5e5e5e",
+            "text": "<p>Thank you for your interest in becoming an approved retailer for GCI Outdoor products. Please fill out our Dealer Application below and a member of our team will review your application and contact you if approved as a retail partner.</p><p>Approved retailers will need to also accept GCI Outdoor’s Terms &amp; Conditions, MAP Retail Pricing Policy and provide a completed credit application and resale tax ID certificate.</p><p>GCI Outdoor does not allow 3rd party retailing on Amazon storefronts, eBay and other like e-commerce websites.</p><p>**At this time GCI Outdoor can accept custom promotional business opportunity inquires with a minimum of 120 days in advance of in hand dates for large volume orders (1,000 + units).</p>"
+          }
+        }
+      },
+      "block_order": [
+        "description"
+      ]
+    }
+  ]
+}
+{% endschema %}

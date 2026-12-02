@@ -1,0 +1,187 @@
+{% comment %}
+  Product Intro accordion reads a configurable resource metafield containing a FAQ metaobject list.
+  @example Use product.metafields.custom.faqs or collection.metafields.custom.faqs; entries have title and content fields.
+{% endcomment %}
+{% liquid
+  assign faq_source = section.settings.faq_source | strip | default: 'product.metafields.custom.faqs'
+  assign faq_path = faq_source | split: '.'
+  assign faq_resource = nil
+  assign faq_entries = nil
+  case faq_path[0]
+    when 'product'
+      assign faq_resource = product
+    when 'collection'
+      assign faq_resource = collection
+    when 'page'
+      assign faq_resource = page
+    when 'article'
+      assign faq_resource = article
+    when 'blog'
+      assign faq_resource = blog
+    when 'shop'
+      assign faq_resource = shop
+  endcase
+  if faq_path.size == 4 and faq_path[1] == 'metafields' and faq_resource != blank
+    assign faq_namespace = faq_path[2]
+    assign faq_key = faq_path[3]
+    assign faq_entries = faq_resource.metafields[faq_namespace][faq_key].value
+  endif
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign radius = section.settings.border_radius | strip | default: '12px'
+  assign radius_units = radius | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.'
+  if radius_units == blank
+    assign radius = radius | append: 'px'
+  endif
+%}
+{% capture faq_items %}
+  {% for faq in faq_entries %}
+    {% liquid
+      assign faq_title = faq.title.value | default: faq.display_name.value
+      assign faq_content = faq.content.value
+    %}
+    {% if faq_title != blank %}
+      {% capture faq_item %}
+      <details class="product-intro-faq__item">
+        <summary class="product-intro-faq__summary">
+          <span class="product-intro-faq__title">{{ faq_title | escape }}</span>
+          <svg class="product-intro-faq__icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+            <path d="M2.7 9H15.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path class="product-intro-faq__icon-vertical" d="M9 2.7V15.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </summary>
+        <div class="product-intro-faq__content rte">{{ faq_content | escape | newline_to_br }}</div>
+      </details>
+      {% endcapture %}
+      {% render 'accordion-custom-component', children: faq_item, class: 'product-intro-faq__row' %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign faq_items = faq_items | strip %}
+{% if faq_items != blank %}
+<script src="{{ 'joyo-section-reveal.js' | asset_url }}" type="module" fetchpriority="low"></script>
+<div class="section-background"></div>
+<joyo-section-reveal data-reveal-type="product_faqs" class="product-intro-faq__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} product-intro-faq__section--custom{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --product-intro-faq-width: {{ section.settings.custom_width | escape }}; --product-intro-faq-radius: {{ radius | escape }}; --product-intro-faq-border: {% if section.settings.show_border %}1px{% else %}0px{% endif %}; --product-intro-faq-padding-top-tablet: {{ section.settings.padding_top_tablet }}px; --product-intro-faq-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --product-intro-faq-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --product-intro-faq-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="product-intro-faq__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div class="product-intro-faq__box">{{ faq_items }}</div>
+</joyo-section-reveal>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:joyo_product_intro_faq.name",
+  "class": "product-intro-faq",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {"type":"text","id":"faq_source","label":"t:joyo_product_intro_faq.source","default":"product.metafields.custom.faqs","info":"t:joyo_product_intro_faq.source_info"},
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "default": "container",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"checkbox","id":"show_border","label":"t:joyo_logo_list.border","default":true},
+    {"type":"text","id":"border_radius","label":"t:joyo_logo_list.border_radius","default":"12px","info":"t:joyo_product_intro_faq.radius_info"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:joyo_blog.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_product_intro_faq.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 40,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 24,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Frequently Asked Questions</h2>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-48)",
+                "line_height": "custom",
+                "line_height_custom": "1.166667",
+                "text_color": "#000000"
+              }
+            }
+          },
+          "block_order": [
+            "title"
+          ]
+        }
+      },
+      "block_order": []
+    }
+  ]
+}
+{% endschema %}

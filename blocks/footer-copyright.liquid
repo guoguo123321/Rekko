@@ -1,0 +1,133 @@
+
+{% liquid
+  assign block_settings = block.settings
+  assign store_name = block_settings.store_name | default: shop.name
+%}
+<div
+  class="
+    footer-utilities__group-copyright
+    custom-typography
+    {% if block_settings.font_size != "" %}custom-font-size{% endif %}
+  "
+  style="
+    {% render 'typography-style', preset: 'custom', settings: block_settings %}
+    {% if block_settings.text_color != blank %}--color-utilities: {{ block_settings.text_color }};{% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  <span class="footer-utilities__text">
+    &copy; {{ 'now' | date: '%Y' }}
+    {{ store_name | escape | link_to: routes.root_url -}}
+    {%- if block_settings.rights_text != blank -%}
+      . {{ block_settings.rights_text | escape }}
+    {%- endif -%}
+    {%- if block_settings.show_powered_by -%}
+      , {{ powered_by_link }}
+    {%- endif -%}
+  </span>
+</div>
+
+{% stylesheet %}
+  .footer-utilities__group-copyright {
+    color: var(--color-utilities, var(--color-foreground-muted));
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .footer-utilities__group-copyright a {
+    color: inherit;
+    text-decoration: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.copyright",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "label": "t:settings.show_powered_by_shopify",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "store_name",
+      "label": "Store name",
+      "info": "Leave blank to use the store name."
+    },
+    {
+      "type": "text",
+      "id": "rights_text",
+      "label": "Copyright text",
+      "default": "All rights reserved."
+    },
+    {
+      "type": "paragraph",
+      "content": "t:content.manage_store_name"
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:settings.text_color"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "t:settings.size",
+      "options": [
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {"value": "custom", "label": "t:options.custom"}
+      ],
+      "default": "1rem"
+    },
+    {"type":"text","id":"font_size_custom","label":"t:settings.joyo_custom_font_size","default":"16","info":"t:info.joyo_custom_font_size_info","visible_if":"{{ block.settings.font_size == 'custom' }}"},
+    {
+      "type": "select",
+      "id": "case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.copyright",
+      "category": "t:categories.footer"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,299 @@
+
+
+<script
+  src="{{ 'blog-posts-list.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign section_width = 'page-width'
+  if section.settings.layout == 'full'
+    assign section_width = 'full-width'
+  endif
+  assign devices = 'dk,tb,mb' | split: ','
+  for device in devices
+    assign setting_id = 'col_' | append: device
+    case device
+      when 'dk'
+        assign fallback = 4
+      when 'tb'
+        assign fallback = 2
+      else
+        assign fallback = 1
+    endcase
+    assign columns = section.settings[setting_id] | default: fallback
+    if columns == 'custom'
+      assign custom_id = setting_id | append: '_custom'
+      assign columns = section.settings[custom_id] | strip | replace: ',', '.' | plus: 0
+    endif
+    assign columns = columns | plus: 0
+    if columns <= 0
+      assign columns = fallback
+    endif
+    assign columns = columns | at_least: 0.25 | at_most: 20
+    case device
+      when 'dk'
+        assign columns_desktop = columns
+      when 'tb'
+        assign columns_tablet = columns
+      else
+        assign columns_mobile = columns
+    endcase
+  endfor
+  assign more_link = section.settings.more_link | default: blog.url
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+
+<blog-posts-list section-id="{{ section.id }}" data-columns-desktop="{{ columns_desktop }}" data-columns-tablet="{{ columns_tablet }}" data-columns-mobile="{{ columns_mobile }}" data-mode-desktop="{{ section.settings.col_dk }}" data-mode-tablet="{{ section.settings.col_tb }}" data-mode-mobile="{{ section.settings.col_mb }}">
+  <div
+    class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  ></div>
+  <div
+    class="
+      section
+      section--{{ section_width }}
+      {% if section.settings.layout == 'custom' %}blog-posts--custom{% endif %}
+      {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
+      blog-posts
+      spacing-style
+      size-style
+    "
+    data-testid="blog-posts"
+    style="{% render 'spacing-style', settings: section.settings %} --blog-posts-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --blog-posts-top-mobile: {{ section.settings.padding_top_mobile }}px; --blog-posts-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+  >
+    <div class="blog-posts__header">
+      <div class="blog-posts__heading">{% content_for 'blocks' %}</div>
+      {% if section.settings.show_more and section.settings.more_label != blank and more_link != blank %}
+        <a class="blog-posts__more" href="{{ more_link | escape }}">
+          <span>{{ section.settings.more_label | escape }}</span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="blog-posts__viewport" data-blog-swiper>
+    <div
+      ref="grid"
+      class="blog-posts-container swiper-wrapper"
+      style="--blog-posts-columns-desktop: {{ columns_desktop | ceil }}; --blog-posts-columns-tablet: {{ columns_tablet | ceil }}; --blog-posts-columns-mobile: {{ columns_mobile | ceil }};"
+    >
+      {% liquid
+        assign image_index = 0
+
+        # The first two images reach the initial mobile viewport; later images use native lazy-loading.
+        assign eager_image_count = 2
+
+        # Viewport upper bounds follow the configured columns and the breakpoints below.
+        assign desktop_image_width = 100.0 | divided_by: columns_desktop
+        assign tablet_image_width = 100.0 | divided_by: columns_tablet
+        assign mobile_image_width = 100.0 | divided_by: columns_mobile
+        capture image_sizes
+          echo '(min-width: 990px) '
+          echo desktop_image_width
+          echo 'vw, (min-width: 750px) '
+          echo tablet_image_width
+          echo 'vw, '
+          echo mobile_image_width
+          echo 'vw'
+        endcapture
+      %}
+      {% for article in blog.articles %}
+        {% liquid
+          assign image_loading = 'lazy'
+          assign image_fetch_priority = 'auto'
+          if article.image
+            assign image_index = image_index | plus: 1
+
+            if image_index <= eager_image_count
+              assign image_loading = 'eager'
+            endif
+
+            if image_index == 1
+              assign image_fetch_priority = 'high'
+            endif
+          endif
+        %}
+        <div
+          class="blog-post-item swiper-slide"
+          data-testid="blog-post-item"
+          data-blog-index="{{ section.id }}-{{ forloop.index }}"
+        >
+          {% content_for 'block',
+            id: 'static-blog-post-card',
+            type: '_blog-post-card',
+            article: article,
+            image_sizes: image_sizes,
+            image_loading: image_loading,
+            image_fetch_priority: image_fetch_priority,
+            is_horizontal: false
+          %}
+        </div>
+      {% endfor %}
+    </div>
+    </div>
+  </div>
+</blog-posts-list>
+
+{% stylesheet %}
+  /**
+   * Blog posts page layout
+   */
+  .blog-posts {
+    /* Keep the responsive image sizes above in sync with this gap. */
+    --columns-gap: 36px;
+    --rows-gap: 36px;
+  }
+
+  .blog-posts-container {
+    display: grid;
+    grid-template-columns: repeat(var(--blog-posts-columns-desktop, 4), minmax(0, 1fr));
+    gap: 1rem;
+    width: 100%;
+    column-gap: var(--columns-gap);
+    row-gap: var(--rows-gap);
+  }
+
+  /**
+   * Blog post item grid positioning and scaling.
+   * Column counts follow the desktop, tablet, and mobile settings.
+   * Shared responsive rules keep every article in one grid cell.
+   */
+  .blog-post-item {
+    min-width: 0;
+    --blog-post-card-scale: 0.6;
+    background-color: var(--color-background);
+  }
+
+  /**
+   * When there's no image, the blog post item has a border.
+   */
+  .blog-post-item {
+    border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-20));
+    padding: 0 1rem 1rem;
+  }
+
+  .blog-post-item:has(.blog-post-card__image-container) {
+    border: none;
+    padding: 0;
+  }
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+    .blog-posts-container { grid-template-columns: repeat(var(--blog-posts-columns-tablet, 2), minmax(0, 1fr)); }
+  }
+  @media screen and (max-width: 749px) {
+    .blog-posts-container { grid-template-columns: repeat(var(--blog-posts-columns-mobile, 1), minmax(0, 1fr)); }
+    .blog-post-item { --blog-post-card-scale: 0.5; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.blog_posts",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "icon"
+    },
+    {
+      "type": "image"
+    },
+    {
+      "type": "button"
+    },
+    {
+      "type": "video"
+    },
+    {
+      "type": "group"
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "_divider"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {"type":"checkbox","id":"show_more","label":"t:joyo_blog_posts.show_more","default":true},
+    {"type":"text","id":"more_label","label":"t:settings.label","default":"Explore More","visible_if":"{{ section.settings.show_more }}"},
+    {"type":"url","id":"more_link","label":"t:settings.link","info":"t:joyo_blog_posts.more_link_info","visible_if":"{{ section.settings.show_more }}"},
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"container","options":[
+      {"value":"full","label":"t:options.full"},
+      {"value":"container","label":"t:joyo_image_swiper.container"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"header","content":"t:joyo_image_swiper.items"},
+    {"type":"select","id":"col_dk","label":"t:joyo_image_swiper.desktop","default":"4","options":[
+      {"value":"1","label":"1"},
+      {"value":"2","label":"2"},
+      {"value":"3","label":"3"},
+      {"value":"4","label":"4"},
+      {"value":"5","label":"5"},
+      {"value":"6","label":"6"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"col_dk_custom","label":"t:joyo_image_swiper.custom_count","default":"1.8","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_dk == 'custom' }}"},
+    {"type":"select","id":"col_tb","label":"t:joyo_image_swiper.tablet","default":"2","options":[
+      {"value":"1","label":"1"},
+      {"value":"2","label":"2"},
+      {"value":"3","label":"3"},
+      {"value":"4","label":"4"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"col_tb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.5","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_tb == 'custom' }}"},
+    {"type":"select","id":"col_mb","label":"t:joyo_image_swiper.mobile","default":"1","options":[
+      {"value":"1","label":"1"},
+      {"value":"2","label":"2"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"col_mb_custom","label":"t:joyo_image_swiper.custom_count","default":"1.1","info":"t:joyo_image_swiper.custom_info","visible_if":"{{ section.settings.col_mb == 'custom' }}"},
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,79 @@
+{% doc %}
+  An image or video carousel slide with optional title and link; the image is the video cover.
+  @example Rendered by Image swiper through content_for 'blocks'.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image
+  assign video = block.settings.video
+  assign is_video = false
+  if block.settings.media_type == 'video' and video != blank
+    assign is_video = true
+    assign image = image | default: video.preview_image
+  endif
+  assign show_heading = false
+  if block.settings.show_heading != false and block.settings.title != blank
+    assign show_heading = true
+  endif
+  assign card_link = block.settings.link
+  if is_video
+    assign card_link = blank
+  endif
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  assign alt = image.alt | default: block.settings.title
+  assign fallback_label = 'joyo_image_swiper.carousel' | t
+  assign ratio = image.aspect_ratio | default: 1.25
+%}
+<div class="swiper-slide image-swiper__slide" style="--image-swiper-original-ratio: {{ ratio }};{% if section.settings.image_ratio == 'original' %} --image-swiper-ratio: {{ ratio }};{% endif %}" {{ block.shopify_attributes }}>
+  {% if card_link != blank %}
+    <a class="image-swiper__card" href="{{ card_link }}"{% unless show_heading %} aria-label="{{ alt | default: fallback_label | escape }}"{% endunless %}>
+  {% else %}
+    <div class="image-swiper__card">
+  {% endif %}
+    {% if is_video %}
+      {% assign poster = image | image_url: width: 2400 %}
+      {% assign video_label = block.settings.title | default: alt | default: fallback_label %}
+      {{ video | video_tag: class: 'image-swiper__image', poster: poster, controls: false, autoplay: false, preload: 'none', playsinline: true, aria-label: video_label }}
+      <button type="button" class="image-swiper__video-play swiper-no-swiping" data-image-video-play on:click="/playVideo" aria-label="{{ 'accessibility.play_video' | t | escape }}" data-play-label="{{ 'accessibility.play_video' | t | escape }}" data-pause-label="{{ 'accessibility.pause_video' | t | escape }}" aria-pressed="false" hidden>
+        <svg class="image-swiper__video-icon" width="60" height="60" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="23" cy="23" r="22.233333" fill="#000" fill-opacity="0.5" stroke="currentColor" stroke-width="1.533333"/>
+          <path d="M17.5864 13.9637V32.0056L33.2131 22.9846Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <span class="visually-hidden" role="status" data-image-video-status data-error="{{ 'accessibility.joyo_video_play_error' | t | escape }}"></span>
+    {% elsif image != blank %}
+      {{ image | image_url: width: 2400 | image_tag: widths: '320, 480, 640, 800, 1000, 1200, 1600, 2000, 2400', sizes: 'auto, 100vw', loading: loading, class: 'image-swiper__image', alt: alt }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'image-swiper__image image-swiper__placeholder' }}
+    {% endif %}
+    {% if show_heading %}
+      <h3 class="image-swiper__title" style="{% if block.settings.heading_bottom != blank %}inset-block-end: {{ block.settings.heading_bottom | escape }};{% endif %}{% if block.settings.heading_font_size != blank %}font-size: {{ block.settings.heading_font_size | escape }};{% endif %}{% if block.settings.heading_line_height != blank %}line-height: {{ block.settings.heading_line_height | escape }};{% endif %}{% if block.settings.heading_font_weight != blank %}font-weight: {{ block.settings.heading_font_weight | escape }};{% endif %}">{{ block.settings.title | escape }}</h3>
+    {% endif %}
+  {% if card_link != blank %}</a>{% else %}</div>{% endif %}
+</div>
+{% schema %}
+{
+  "name": "t:joyo_image_swiper.item",
+  "tag": null,
+  "settings": [
+    {"type":"select","id":"media_type","label":"t:joyo_hero_swiper.media_type","default":"image",
+      "options": [
+        {"value":"image","label":"t:settings.image"},
+        {"value":"video","label":"t:joyo_hero_swiper.video"}
+      ]
+    },
+    {"type":"image_picker","id":"image","label":"t:settings.image"},
+    {"type":"video","id":"video","label":"t:joyo_hero_swiper.video","visible_if":"{{ block.settings.media_type == 'video' }}"},
+    {"type":"checkbox","id":"show_heading","label":"t:joyo_image_swiper.show_heading","default":true},
+    {"type":"text","id":"title","label":"t:settings.heading"},
+    {"type":"text","id":"heading_bottom","label":"t:joyo_image_swiper.heading_bottom","placeholder":"clamp(25px, 4.166667vw, 50px)","info":"t:joyo_image_swiper.heading_length_info"},
+    {"type":"text","id":"heading_font_size","label":"t:joyo_image_swiper.heading_font_size","placeholder":"var(--font-36)","info":"t:joyo_image_swiper.heading_length_info"},
+    {"type":"text","id":"heading_line_height","label":"t:joyo_image_swiper.heading_line_height","placeholder":"1","info":"t:joyo_image_swiper.heading_line_height_info"},
+    {"type":"text","id":"heading_font_weight","label":"t:joyo_image_swiper.heading_font_weight","placeholder":"700","info":"t:joyo_image_swiper.heading_font_weight_info"},
+    {"type":"url","id":"link","label":"t:settings.link","visible_if":"{{ block.settings.media_type != 'video' }}"}
+  ],
+  "presets": [{"name":"t:joyo_image_swiper.item"}]
+}
+{% endschema %}

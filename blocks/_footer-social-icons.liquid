@@ -1,0 +1,29 @@
+
+
+<div
+  class="social-icons__wrapper"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  /* Social media links */
+  /* .social-icons__wrapper { display: flex; gap: clamp(6px, 0.88235vw, 12px); flex-wrap: wrap; justify-content: center; }
+  @media screen and (min-width: 750px) {
+    .social-icons__wrapper { flex-wrap: nowrap; justify-content: flex-start; }
+  } */
+  /* end Social media links */
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.social_media_links",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_social-link"
+    }
+  ]
+}
+{% endschema %}

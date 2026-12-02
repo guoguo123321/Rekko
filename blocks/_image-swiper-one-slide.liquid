@@ -1,0 +1,235 @@
+{% doc %}
+  Image or video Slide with Video-compatible editable content and image posters.
+  @example Add a Slide inside Image swiper one and choose Image or Video.
+{% enddoc %}
+{% liquid
+  assign video_id = 'JoyoVideo-' | append: section.id | append: '-' | append: block.id
+  assign poster = block.settings.poster | default: block.settings.video.preview_image
+  assign poster_mobile = block.settings.poster_mobile
+  assign image_alt = block.settings.image_alt | default: poster.alt | default: poster_mobile.alt | default: block.settings.video.alt
+  if poster_mobile != blank
+    assign poster_mobile_url = poster_mobile | image_url: width: 1500
+  endif
+  if poster != blank
+    assign poster_url = poster | image_url: width: 2000
+  endif
+  assign loading = 'lazy'
+  if section.index == 1 and block == section.blocks.first
+    assign loading = 'eager'
+  endif
+%}
+<div class="swiper-slide image-swiper-one__slide" data-image-swiper-one-slide {{ block.shopify_attributes }}>
+  <joyo-video-component class="video__banner" data-poster="{{ poster_url | escape }}" data-poster-mobile="{{ poster_mobile_url | escape }}" style="--video-ratio: {{ poster.aspect_ratio | default: block.settings.video.aspect_ratio | default: 3.06 }};">
+    {% if block.settings.media_type == 'video' and block.settings.video != blank %}
+      {{ block.settings.video | video_tag: id: video_id, poster: poster_url, autoplay: false, loop: true, muted: true, controls: true, playsinline: true, preload: 'none', class: 'video__media', ref: 'video', aria-label: image_alt }}
+    {% elsif poster != blank or poster_mobile != blank %}
+      <picture class="video__media">
+        {% if poster_mobile != blank %}
+          <source media="(max-width: 749px)" srcset="{{ poster_mobile | image_url: width: 375 }} 375w, {{ poster_mobile | image_url: width: 750 }} 750w, {{ poster_mobile | image_url: width: 1100 }} 1100w, {{ poster_mobile_url }} 1500w" sizes="100vw" width="{{ poster_mobile.width }}" height="{{ poster_mobile.height }}">
+        {% endif %}
+        {% assign fallback_poster = poster | default: poster_mobile %}
+        {{ fallback_poster | image_url: width: 3840 | image_tag: widths: '480, 750, 1100, 1500, 2000, 3000, 3840', sizes: '100vw', loading: loading, class: 'video__media', alt: image_alt }}
+      </picture>
+    {% else %}
+      {{ 'hero-apparel-1' | placeholder_svg_tag: 'video__media' }}
+    {% endif %}
+{% liquid
+  assign slide_id = 'BannerSlide-' | append: section.id | append: '-' | append: block.id
+%}
+{% render 'banner-slide-position', settings: block.settings, slide_id: slide_id %}
+<div
+  id="{{ slide_id }}"
+  class="video__content spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %} --video-content-padding-top-mobile: {{ block.settings.padding_top_mobile }}px; --video-content-padding-bottom-mobile: {{ block.settings.padding_bottom_mobile }}px; --video-content-padding-left-mobile: {{ block.settings.padding_left_mobile }}px; --video-content-padding-right-mobile: {{ block.settings.padding_right_mobile }}px;"
+>
+  <div
+    class="banner-slide-content group-block-content layout-panel-flex layout-panel-flex--{{ block.settings.content_direction }}{% if block.settings.vertical_on_mobile %} mobile-column{% endif %}"
+    style="{% render 'layout-panel-style', settings: block.settings %}"
+  >
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+
+    {% if block.settings.media_type == 'video' and block.settings.video != blank %}
+      <button
+        type="button" class="video__toggle" ref="toggle" on:click="/toggleVideo"
+        aria-controls="{{ video_id }}" aria-pressed="false"
+        aria-label="{{ 'accessibility.play_video' | t | escape }}"
+        data-play-label="{{ 'accessibility.play_video' | t | escape }}"
+        data-pause-label="{{ 'accessibility.pause_video' | t | escape }}"
+        data-show-control="{{ block.settings.show_control }}" hidden
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="23" cy="23" r="23" fill="#fff" />
+          <path class="video__pause" d="M17.22 14.86V32.05M28.06 14.86V32.05" stroke="#222" stroke-width="3.77" stroke-linecap="round" />
+          <path class="video__play" d="M18 13L33 23L18 33Z" fill="#222" />
+        </svg>
+      </button>
+      <span class="visually-hidden" ref="status" role="status" data-error="{{ 'accessibility.joyo_video_play_error' | t | escape }}"></span>
+    {% endif %}
+  </joyo-video-component>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.slide",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_heading"
+    },
+    {"type":"text"},
+    {
+      "type": "button"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "t:joyo_hero_swiper.media_type",
+      "default": "image",
+      "options": [
+        {
+          "value": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "value": "video",
+          "label": "t:settings.video"
+        }
+      ]
+    },
+    {"type":"image_picker","id":"poster","label":"t:joyo_hero_swiper.cover"},
+    {"type":"image_picker","id":"poster_mobile","label":"t:joyo_video.poster_mobile"},
+    {"type":"text","id":"image_alt","label":"Image Alt"},
+    {"type":"video","id":"video","label":"t:settings.video","visible_if":"{{ block.settings.media_type == 'video' }}"},
+    {"type":"checkbox","id":"show_control","label":"t:joyo_video.show_control","default":true,"visible_if":"{{ block.settings.media_type == 'video' }}"},
+    {"type":"html","id":"heading_html","label":"t:joyo_hero_swiper.html_1","info":"t:joyo_hero_swiper.html_info"},
+    {"type":"html","id":"description_html","label":"t:joyo_hero_swiper.html_2","info":"t:joyo_hero_swiper.html_info"},
+    {"type":"header","content":"t:content.layout"},
+    {
+      "type": "select",
+      "id": "content_direction",
+      "label": "t:settings.direction",
+      "options": [
+        {
+          "value": "column",
+          "label": "t:options.vertical"
+        },
+        {
+          "value": "row",
+          "label": "t:options.horizontal"
+        }
+      ],
+      "default": "column"
+    },
+    {"type":"checkbox","id":"vertical_on_mobile","label":"t:settings.vertical_on_mobile","default":true,"visible_if":"{{ block.settings.content_direction == 'row' }}"},
+    {
+      "type": "select",
+      "id": "horizontal_alignment",
+      "label": "t:settings.alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "t:options.direction_start"
+        },
+        {
+          "value": "center",
+          "label": "t:options.direction_center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.direction_end"
+        },
+        {
+          "value": "space-between",
+          "label": "t:options.space_between"
+        }
+      ],
+      "default": "flex-start",
+      "visible_if": "{{ block.settings.content_direction == 'row' }}"
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "t:settings.position",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "t:options.top"
+        },
+        {
+          "value": "center",
+          "label": "t:options.center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.bottom"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ block.settings.content_direction == 'row' }}"
+    },
+    {"type":"checkbox","id":"align_baseline","label":"t:settings.align_baseline","default":false,"visible_if":"{{ block.settings.vertical_alignment == 'flex-end' }}"},
+    {
+      "type": "select",
+      "id": "horizontal_alignment_flex_direction_column",
+      "label": "t:settings.alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "t:options.direction_start"
+        },
+        {
+          "value": "center",
+          "label": "t:options.direction_center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.direction_end"
+        }
+      ],
+      "default": "flex-start",
+      "visible_if": "{{ block.settings.content_direction != 'row' }}"
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment_flex_direction_column",
+      "label": "t:settings.position",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "t:options.top"
+        },
+        {
+          "value": "center",
+          "label": "t:options.center"
+        },
+        {
+          "value": "flex-end",
+          "label": "t:options.bottom"
+        },
+        {
+          "value": "space-between",
+          "label": "t:options.space_between"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ block.settings.content_direction == 'column' }}"
+    },
+    {"type":"range","id":"gap","label":"t:settings.gap","min":0,"max":100,"step":1,"unit":"px","default":12},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-start","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-inline-end","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":48},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":96},
+    {"type":"range","id":"padding_left_mobile","label":"t:settings.left","min":0,"max":150,"step":2,"unit":"px","default":24},
+    {"type":"range","id":"padding_right_mobile","label":"t:settings.right","min":0,"max":150,"step":2,"unit":"px","default":24}
+  ]
+}
+{% endschema %}

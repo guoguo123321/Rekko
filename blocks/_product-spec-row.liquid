@@ -1,0 +1,21 @@
+{% doc %}
+  An editable specification label and value inside the Product Specs definition list.
+  @example Rendered by Product Specs through content_for 'blocks'.
+{% enddoc %}
+{% if block.settings.title != blank and block.settings.value != blank %}
+  <div class="product-specs__row" {{ block.shopify_attributes }}>
+    <dt class="product-specs__label">{{ block.settings.title | escape }}</dt>
+    <dd class="product-specs__value">{{ block.settings.value | escape | newline_to_br }}</dd>
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "t:joyo_product_specs.row",
+  "tag": null,
+  "settings": [
+    {"type":"text","id":"title","label":"t:joyo_product_specs.label","default":"Speakers:"},
+    {"type":"textarea","id":"value","label":"t:joyo_product_specs.value","default":"40mm (about 2 inches) x 2"}
+  ],
+  "presets": [{"name":"t:joyo_product_specs.row","category":"t:categories.product"}]
+}
+{% endschema %}

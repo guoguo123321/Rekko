@@ -1,0 +1,215 @@
+{% comment %}
+  Shop JOYO purchase reassurance banner using the Video section's editable Header.
+  @example Add Shop JOYO and configure the images, purchase copy and benefit icons.
+{% endcomment %}
+<script src="{{ 'joyo-section-reveal.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+{% liquid
+  assign icon_type = section.settings.icon_type | default: 'svg'
+  assign image_width = section.settings.image_width | default: 'clamp(400px,31.75vw,508px)'
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<joyo-section-reveal data-reveal-type="shop_joyo" class="shop-joyo__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} shop-joyo__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --shop-joyo-width: {{ section.settings.custom_width | escape }}; --shop-joyo-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --shop-joyo-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="shop-joyo__stage">
+    <div class="shop-joyo__header">{% content_for 'block', type: '_product-list-content', id: 'static-header' %}</div>
+    <div class="shop-joyo__banner{% if section.settings.image != blank %} shop-joyo__banner--with-image{% endif %}" style="--shop-joyo-banner-radius: {{ section.settings.background_image_border_radius | default: 'var(--border-radius-24)' | escape }};">
+      {% if section.settings.background_image != blank %}
+        {{ section.settings.background_image | image_url: width: 3200 | image_tag: widths: '480, 750, 1100, 1600, 2400, 3200', sizes: '100vw', loading: 'lazy', class: 'shop-joyo__background', alt: '' }}
+      {% endif %}
+      <div class="shop-joyo__content">
+        <div class="shop-joyo__intro">
+          <div class="shop-joyo__icon" aria-hidden="true">
+            {% if icon_type == 'svg' and section.settings.icon_svg != blank %}
+              {{ section.settings.icon_svg }}
+            {% elsif icon_type == 'image' and section.settings.icon != blank %}
+              {{ section.settings.icon | image_url: width: 108 | image_tag: width: 54, height: 54, loading: 'lazy', alt: '' }}
+            {% else %}
+              <svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54" fill="none" focusable="false"><path d="M27 3 47 11v14c0 12-8 20-20 26C15 45 7 37 7 25V11L27 3Z" stroke="currentColor" stroke-width="2"/><path d="m27 10 13 6v10c0 8-5 14-13 19-8-5-13-11-13-19V16l13-6Z" stroke="currentColor" stroke-width="2"/><path d="m19 26 6 6 11-12" stroke="#ff5b02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {% endif %}
+          </div>
+          <div class="shop-joyo__copy">
+            {% if section.settings.heading != blank %}<h3 class="shop-joyo__title">{{ section.settings.heading | escape }}</h3>{% endif %}
+            {% if section.settings.description != blank %}<p class="shop-joyo__description">{{ section.settings.description | escape }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="shop-joyo__divider" aria-hidden="true"></div>
+        <div class="shop-joyo__benefits">
+          {% content_for 'blocks' %}
+        </div>
+      </div>
+    </div>
+    {% if section.settings.image != blank %}
+      {% capture image_sizes %}min(100vw, {{ image_width }}){% endcapture %}
+      {% capture image_style %}--shop-joyo-image-width: {{ image_width | escape }};{% endcapture %}
+      {{ section.settings.image | image_url: width: section.settings.image.width | image_tag: width: section.settings.image.width, height: section.settings.image.height, widths: '320, 480, 750, 1100, 1600, 2000, 3000, 3840', sizes: image_sizes, style: image_style, loading: 'lazy', class: 'shop-joyo__image' }}
+    {% endif %}
+  </div>
+</joyo-section-reveal>
+
+{% schema %}
+{
+  "name": "t:joyo_shop.name",
+  "class": "shop-joyo",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:joyo_image_swiper.content_width",
+      "default": "1600px",
+      "visible_if": "{{ section.settings.layout == 'custom' }}"
+    },
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"image_picker","id":"image","label":"t:joyo_shop.image"},
+    {"type":"text","id":"image_width","label":"t:joyo_shop.image_width","default":"clamp(400px,31.75vw,508px)"},
+    {"type":"image_picker","id":"background_image","label":"t:joyo_shop.background_image"},
+    {"type":"text","id":"background_image_border_radius","label":"t:joyo_shop.background_image_border_radius","default":"var(--border-radius-24)"},
+    {
+      "type": "select",
+      "id": "icon_type",
+      "label": "t:joyo_shop.icon_type",
+      "options": [
+        {
+          "value": "image",
+          "label": "t:options.image"
+        },
+        {
+          "value": "svg",
+          "label": "t:joyo_shop.svg"
+        }
+      ],
+      "default": "svg"
+    },
+    {"type":"image_picker","id":"icon","label":"t:joyo_shop.icon","visible_if":"{{ section.settings.icon_type == 'image' }}"},
+    {"type":"html","id":"icon_svg","label":"t:joyo_shop.icon_svg","visible_if":"{{ section.settings.icon_type == 'svg' }}"},
+    {"type":"text","id":"heading","label":"t:settings.heading","default":"Worry-Free Purchase"},
+    {"type":"text","id":"description","label":"t:settings.text","default":"Quick solutions and reliable assistance"},
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "blocks": [
+    {
+      "type": "_shop-joyo-benefit"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_shop.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Why Shop with JOYO</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "support": {
+          "type": "_shop-joyo-benefit",
+          "settings": {
+            "text": "support@joyoaudio.com",
+            "link": "mailto:support@joyoaudio.com",
+            "fallback_icon": "email"
+          }
+        },
+        "replacement": {
+          "type": "_shop-joyo-benefit",
+          "settings": {
+            "text": "1 Year Free replacement",
+            "fallback_icon": "replacement"
+          }
+        }
+      },
+      "block_order": [
+        "support",
+        "replacement"
+      ]
+    }
+  ]
+}
+{% endschema %}

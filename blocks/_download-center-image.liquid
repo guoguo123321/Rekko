@@ -1,0 +1,46 @@
+{% doc %}
+  Contained square product image for a Download Center card, with optional mobile media.
+  @example Add Image inside a Download Center Item.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image
+  assign mobile_image = block.settings.image_mobile | default: image
+  assign mobile_columns = section.settings.col_mb
+  if mobile_columns == 'custom'
+    assign mobile_columns = section.settings.col_mb_custom | strip | replace: ',', '.'
+  endif
+  assign mobile_columns = mobile_columns | plus: 0 | round | at_least: 1
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+%}
+<div class="download-center__image" {{ block.shopify_attributes }}>
+  {% if image != blank or mobile_image != blank %}
+    {% assign image = image | default: mobile_image %}
+    <picture>
+      {% if block.settings.image_mobile != blank %}
+        <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 240 }} 240w, {{ mobile_image | image_url: width: 480 }} 480w, {{ mobile_image | image_url: width: 800 }} 800w" sizes="calc(100vw / {{ mobile_columns }})">
+      {% endif %}
+      {{ image | image_url: width: 1200 | image_tag: widths: '240, 360, 480, 600, 800, 1200', sizes: 'auto, (min-width: 1200px) 25vw, 50vw', loading: loading, class: 'download-center__product-image' }}
+    </picture>
+  {% else %}
+    {{ 'product-1' | placeholder_svg_tag: 'download-center__product-image' }}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:settings.image",
+  "tag": null,
+  "settings": [
+    {"type":"image_picker","id":"image","label":"t:settings.image"},
+    {"type":"image_picker","id":"image_mobile","label":"t:joyo_download_center.image_mobile"}
+  ],
+  "presets": [
+    {
+      "name": "t:settings.image"
+    }
+  ]
+}
+{% endschema %}

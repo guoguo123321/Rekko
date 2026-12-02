@@ -1,0 +1,455 @@
+<script src="{{ 'joyo-section-reveal.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% comment %}
+  Download Title owns a shared Header and a responsive grid of text Items with same-page anchor targets.
+  @example Add above Download Center; set each Item HTML and the matching destination Target Id.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+  assign devices = 'dk,tb,mb' | split: ','
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<joyo-section-reveal data-reveal-type="download_title"
+  class="download-title__section download-title__section--anchors section section--{{ section_width }}{% if section.settings.layout == 'custom' %} download-title__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="--download-title-width: {{ section.settings.custom_width | escape }};
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.'
+        endif
+        assign columns = columns | plus: 0 | round
+        if columns < 1
+          case device
+            when 'dk'
+              assign columns = 3
+            when 'tb'
+              assign columns = 2
+            else
+              assign columns = 1
+          endcase
+        endif
+      %}
+      --download-title-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    --download-title-gap: {{ section.settings.item_gap }}px;
+    --download-title-gap-mobile: {{ section.settings.item_gap_mobile }}px;
+    --download-title-padding-top: {{ section.settings['padding-block-start'] }}px;
+    --download-title-padding-bottom: {{ section.settings['padding-block-end'] }}px;
+    --download-title-padding-top-tablet: {{ section.settings.padding_top_tablet }}px;
+    --download-title-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px;
+    --download-title-padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --download-title-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;"
+>
+  <div class="download-title__inner">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+    <div class="download-title__grid">{% content_for 'blocks' %}</div>
+  </div>
+</joyo-section-reveal>
+
+{% render 'download-title-grid-styles' %}
+{% render 'download-title-anchor-styles' %}
+
+{% stylesheet %}
+  @media (prefers-reduced-motion: reduce) {
+    html:has(.download-title__section--anchors),
+    .page-wrapper:has(.download-title__section--anchors) {
+      scroll-behavior: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:joyo_download_title_grid.name",
+  "class": "download-title-grid",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_download-title-link"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:joyo_image_swiper.content_width",
+      "default": "1600px",
+      "visible_if": "{{ section.settings.layout == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "header",
+      "content": "t:joyo_image_swiper.items"
+    },
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "col_dk_custom",
+      "label": "t:joyo_download_center.custom_count",
+      "info": "t:joyo_download_center.custom_count_info",
+      "default": "3",
+      "visible_if": "{{ section.settings.col_dk == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "col_tb_custom",
+      "label": "t:joyo_download_center.custom_count",
+      "info": "t:joyo_download_center.custom_count_info",
+      "default": "2",
+      "visible_if": "{{ section.settings.col_tb == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "col_mb_custom",
+      "label": "t:joyo_download_center.custom_count",
+      "info": "t:joyo_download_center.custom_count_info",
+      "default": "1",
+      "visible_if": "{{ section.settings.col_mb == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "label": "t:joyo_help_center.gap",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "item_gap_mobile",
+      "label": "t:joyo_help_center.gap_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "t:joyo_help_center.padding_tablet"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_tablet",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_tablet",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 70
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_download_title_grid.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 40,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Downloads</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Find product manuals and downloads.</p>",
+                "type_preset": "paragraph",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "description"
+          ]
+        },
+        "effects": {
+          "type": "_download-title-link",
+          "settings": {
+            "text": "<p>Effects</p>",
+            "width": "100%",
+            "max_width": "none",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "1.5rem",
+            "line_height": "normal",
+            "padding-block-start": 32,
+            "padding-block-end": 32,
+            "padding-inline-start": 6,
+            "padding-inline-end": 6,
+            "padding_top_mobile": 24,
+            "padding_bottom_mobile": 24,
+            "padding_left_mobile": 6,
+            "padding_right_mobile": 6
+          }
+        },
+        "amps": {
+          "type": "_download-title-link",
+          "settings": {
+            "text": "<p>Amps</p>",
+            "width": "100%",
+            "max_width": "none",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "1.5rem",
+            "line_height": "normal",
+            "padding-block-start": 32,
+            "padding-block-end": 32,
+            "padding-inline-start": 6,
+            "padding-inline-end": 6,
+            "padding_top_mobile": 24,
+            "padding_bottom_mobile": 24,
+            "padding_left_mobile": 6,
+            "padding_right_mobile": 6
+          }
+        },
+        "audio": {
+          "type": "_download-title-link",
+          "settings": {
+            "text": "<p>Audio</p>",
+            "width": "100%",
+            "max_width": "none",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "1.5rem",
+            "line_height": "normal",
+            "padding-block-start": 32,
+            "padding-block-end": 32,
+            "padding-inline-start": 6,
+            "padding-inline-end": 6,
+            "padding_top_mobile": 24,
+            "padding_bottom_mobile": 24,
+            "padding_left_mobile": 6,
+            "padding_right_mobile": 6
+          }
+        }
+      },
+      "block_order": [
+        "effects",
+        "amps",
+        "audio"
+      ]
+    }
+  ]
+}
+{% endschema %}

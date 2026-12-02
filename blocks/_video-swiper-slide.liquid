@@ -1,0 +1,42 @@
+{% liquid
+  assign slide_index = section.blocks | find_index: 'id', block.id
+  assign image = block.settings.image
+  assign image_alt = block.settings.image_alt | default: image.alt
+  assign video = block.settings.video
+%}
+
+{% capture media %}
+  {% if block.settings.media_type == 'video' and video != blank %}
+    {{ video | video_tag: controls: true, playsinline: true, preload: 'none', data-slideshow-video: true }}
+  {% elsif block.settings.media_type == 'image' and image != blank %}
+    {{ image | image_url: width: 2600 | image_tag: widths: '320, 480, 640, 800, 1040, 1300, 1600, 2000, 2600', sizes: 'auto, 100vw', loading: 'lazy', alt: image_alt }}
+  {% else %}
+    {% assign placeholder = slide_index | modulo: 2 | plus: 1 | prepend: 'lifestyle-' %}
+    {{ placeholder | placeholder_svg_tag: 'video-swiper__placeholder' }}
+  {% endif %}
+{% endcapture %}
+
+{% render 'slideshow-slide', index: slide_index, class: 'video-swiper__slide', children: media, attributes: block.shopify_attributes, slide_id: block.id %}
+
+{% schema %}
+{
+  "name": "Media slide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media type",
+      "default": "image",
+      "options": [
+        {"value": "image", "label": "Image"},
+        {"value": "video", "label": "Video"}
+      ]
+    },
+    {"type": "image_picker", "id": "image", "label": "Image", "visible_if": "{{ block.settings.media_type == 'image' }}"},
+    {"type": "text", "id": "image_alt", "label": "Image Alt", "visible_if": "{{ block.settings.media_type == 'image' }}"},
+    {"type": "video", "id": "video", "label": "Video", "visible_if": "{{ block.settings.media_type == 'video' }}"}
+  ],
+  "presets": [{"name": "Media slide"}]
+}
+{% endschema %}

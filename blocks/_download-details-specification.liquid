@@ -1,0 +1,44 @@
+{% doc %}
+  Download Details specification with two editable theme Text children.
+  @example Use the first Text for the heading and the second for its description.
+{% enddoc %}
+<div class="download-details__specification" style="--download-details-spec-top:{{ block.settings.padding_top }}px; --download-details-spec-bottom:{{ block.settings.padding_bottom }}px; --download-details-spec-top-tablet:{{ block.settings.padding_top_tablet }}px; --download-details-spec-bottom-tablet:{{ block.settings.padding_bottom_tablet }}px; --download-details-spec-top-mobile:{{ block.settings.padding_top_mobile }}px; --download-details-spec-bottom-mobile:{{ block.settings.padding_bottom_mobile }}px;" {{ block.shopify_attributes }}>{% content_for 'blocks' %}</div>
+{% schema %}
+{
+  "name": "t:joyo_download_details.specification",
+  "tag": null,
+  "blocks": [
+    {"type":"text"}
+  ],
+  "settings": [
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding_top","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:joyo_download_details.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":50},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_download_details.specification",
+      "blocks": {
+        "title": {
+          "type": "text",
+          "settings": {"text":"<h4><strong>Specifications</strong></h4>","width":"100%","max_width":"none","alignment":"left","type_preset":"custom","font":"var(--font-body--family)","font_size":"custom","font_size_custom":"1.125rem","line_height":"custom","line_height_custom":"1.4","padding-block-start":0,"padding-block-end":0,"padding_top_mobile":0,"padding_bottom_mobile":0}
+        },
+        "description": {
+          "type": "text",
+          "settings": {"text":"<p>Add product specifications here.</p>","width":"100%","max_width":"none","alignment":"left","type_preset":"custom","font":"var(--font-body--family)","font_size":"custom","font_size_custom":"1rem","line_height":"custom","line_height_custom":"1.4","padding-block-start":0,"padding-block-end":0,"padding_top_mobile":0,"padding_bottom_mobile":0}
+        }
+      },
+      "block_order": [
+        "title",
+        "description"
+      ]
+    }
+  ]
+}
+{% endschema %}

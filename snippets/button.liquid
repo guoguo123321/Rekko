@@ -1,0 +1,76 @@
+{%- doc -%}
+  Intended for use in a block similar to the button block.
+
+  @param {string} link - link to render
+  @param {object} [block] - The block
+  @param {boolean} [auto_video_control] - Show the containing banner video control beside this Button.
+
+  @example
+  {% render 'button', link: '/collections/all' %}
+{%- enddoc -%}
+
+{% liquid
+  assign block_settings = block.settings
+  assign show_video_control = block_settings.show_video_control
+  # Uploaded banner videos expose a manual control next to each Button automatically.
+  if auto_video_control
+    assign show_video_control = true
+  endif
+%}
+{% render 'button-custom-styles', block_settings: block_settings, block_id: block.id %}
+
+{% if show_video_control %}
+  <button-video-controls-component
+    class="button-video-row"
+    style="--button-row-width: {% if block_settings.width == 'custom' %}100%{% else %}fit-content{% endif %}; --button-row-width-mobile: {% if block_settings.width_mobile == 'custom' %}100%{% else %}fit-content{% endif %};"
+    {{ block.shopify_attributes }}
+  >
+{% endif %}
+<a
+  {% if link == blank %}
+    role="link"
+    aria-disabled="true"
+  {% else %}
+    href="{{ link }}"
+  {% endif %}
+  class="
+    joyo-button size-style
+    {% if block_settings.enable_custom_padding %}button--responsive-padding{% endif %}
+    {{ block_settings.style_class }}
+    {{ block_settings.style_class }}--{{ block.id }}
+  "
+  style="
+    {% render 'size-style', settings: block_settings %}
+    {% if block_settings.enable_custom_padding %}
+      {% render 'responsive-padding-style', settings: block_settings %}
+    {% endif %}
+    {% if block_settings.type_preset == 'custom' and block_settings.font != blank %}
+      font-family: {{ block_settings.font }};
+      font-weight: {{ block_settings.font | replace: 'family', 'weight' }};
+      font-style: {{ block_settings.font | replace: 'family', 'style' }};
+    {% endif %}
+    {% if block_settings.type_preset == 'custom' %}
+      {% render 'typography-style', settings: block_settings, type: 'body' %}
+      font-size: {% if block_settings.font_size == blank %}var(--font-paragraph--size){% else %}var(--font-size){% endif %};
+      line-height: {% if block_settings.line_height == 'custom' %}var(--line-height){% else %}var(--line-height--body-{{ block_settings.line_height }}){% endif %};
+    {% elsif block_settings.style_class == 'button-custom' %}
+      {% render 'button-custom-typography', settings: block_settings %}
+    {% endif %}
+  "
+  {%- if block_settings.open_in_new_tab -%}
+    target="_blank"
+    rel="noopener noreferrer"
+  {%- endif -%}
+  {% unless show_video_control %}{{ block.shopify_attributes }}{% endunless %}
+>
+  <span class="joyo-button__content">
+    <span class="joyo-button__label">{{ block_settings.label }}</span>
+    {% if block_settings.button_icon_show and block_settings.icon_html != blank %}
+      <span class="joyo-button__icon" aria-hidden="true">{{ block_settings.icon_html }}</span>
+    {% endif %}
+  </span>
+</a>
+{% if show_video_control %}
+    {% render 'button-video-control', label: block_settings.video_control_label %}
+  </button-video-controls-component>
+{% endif %}

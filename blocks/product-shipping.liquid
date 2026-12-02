@@ -1,0 +1,254 @@
+{% doc %}
+  Shipping benefits card with editable nested shipping rows.
+  @example Add Product Shipping inside the product information Details block.
+{% enddoc %}
+<div class="product-shipping" style="{% render 'responsive-padding-style', settings: block.settings %} --product-shipping-background: {{ block.settings.background | default: '#ffffff' }};" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_product_cards.shipping",
+  "tag": null,
+  "class": "product-shipping",
+  "blocks": [
+    {
+      "type": "_product-shipping-item"
+    }
+  ],
+  "settings": [
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_product_cards.shipping",
+      "blocks": [
+        {
+          "type": "_product-shipping-item",
+          "settings": {
+            "show_payments": false
+          },
+          "blocks": [
+            {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "image",
+                "width": "20px",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>12 months warranty</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.16666",
+                "text_color": "#1a1a1a"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_product-shipping-item",
+          "settings": {
+            "show_payments": false
+          },
+          "blocks": [
+            {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "image",
+                "width": "20px",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Free delivery within 1–3 business days</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.16666",
+                "text_color": "#1a1a1a"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_product-shipping-item",
+          "settings": {
+            "show_payments": false
+          },
+          "blocks": [
+            {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "image",
+                "width": "20px",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Delivery areas</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.16666",
+                "text_color": "#1a1a1a"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_product-shipping-item",
+          "settings": {
+            "show_payments": true
+          },
+          "blocks": [
+            {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "image",
+                "width": "20px",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            },
+            {
+              "type": "text",
+              "settings": {
+                "text": "<p>Payment methods</p>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.16666",
+                "text_color": "#1a1a1a"
+              }
+            },
+            {
+              "type": "payment-icons"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

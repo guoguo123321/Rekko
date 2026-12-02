@@ -1,0 +1,27 @@
+{% doc %}
+  Collapsible product description card. Content comes from the contextual product.
+  @example Add Product Details below Product Shipping in product information.
+{% enddoc %}
+{% assign details_product = closest.product | default: product %}
+{% if details_product.description != blank or request.design_mode %}
+  <details class="product-details-card" {% if block.settings.open_by_default %}open{% endif %} {{ block.shopify_attributes }}>
+    <summary class="product-details-card__summary">
+      <h2 class="product-details-card__heading">{{ block.settings.heading | escape }}</h2>
+      <svg class="product-details-card__toggle" width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="product-details-card__toggle-vertical" d="M8 2v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </summary>
+    <div class="product-details-card__content rte">{{ details_product.description }}</div>
+  </details>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:joyo_product_cards.details",
+  "tag": null,
+  "class": "product-details-card",
+  "settings": [
+    {"type": "text", "id": "heading", "label": "t:settings.heading", "default": "Product Details"},
+    {"type": "checkbox", "id": "open_by_default", "label": "t:joyo_product_intro_faq.open", "default": true}
+  ],
+  "presets": [{"name": "t:joyo_product_cards.details"}]
+}
+{% endschema %}

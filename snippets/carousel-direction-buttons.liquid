@@ -1,0 +1,54 @@
+{% doc %}
+  Reusable carousel controls. The consumer connects these buttons to its slider.
+  @param {string} controls_id - ID of the controlled carousel
+  @param {string} [shopify_attributes] - Theme editor attributes from the owning block
+  @param {string} [icon_style] - Use 'double-chevron' for the double arrows
+  @param {boolean} [native_slideshow] - Bind the controls to an enclosing slideshow-component
+  @example
+  {% render 'carousel-direction-buttons', controls_id: carousel_id %}
+{% enddoc %}
+<div class="carousel-direction-buttons{% if icon_style == 'double-chevron' %} carousel-direction-buttons--double-chevron{% endif %}" {{ shopify_attributes }}>
+  {% assign directions = 'previous,next' | split: ',' %}
+  {% for direction in directions %}
+    {% assign label = 'accessibility.slideshow_' | append: direction %}
+    <button type="button" class="carousel-direction-buttons__button carousel-direction-buttons__button--{{ direction }}" data-carousel-{{ direction }} aria-label="{{ label | t | escape }}" aria-controls="{{ controls_id | escape }}"{% if native_slideshow %} on:click="/{{ direction }}" ref="{{ direction }}"{% endif %}>
+      {% if icon_style == 'double-chevron' %}
+        {{ 'icon-carousel-double-chevron.svg' | inline_asset_content }}
+      {% else %}
+        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="22" cy="22" r="21.5446429" stroke="currentColor" stroke-width="0.910714286"/>
+          <path d="M21.429 30.148 19.902 28.621 25.394 23.172H14.774V20.845H25.394L19.902 15.38 21.429 13.852 29.57 22.009Z" fill="currentColor"{% if direction == 'previous' %} transform="translate(44.344224 0) scale(-1 1)"{% endif %}/>
+        </svg>
+      {% endif %}
+    </button>
+  {% endfor %}
+</div>
+
+{% stylesheet %}
+  .carousel-direction-buttons--double-chevron .carousel-direction-buttons__button {
+    width: clamp(30px,3.23529vw,44px);
+    height: clamp(30px,3.23529vw,44px);
+    flex-basis: clamp(30px,3.23529vw,44px);
+    border-radius: 0;
+  }
+
+  .carousel-direction-buttons--double-chevron .carousel-direction-buttons__button svg {
+    width: clamp(15px, 2.02vw, 30px);
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: 0;
+  }
+
+  .carousel-direction-buttons--double-chevron :is([data-carousel-previous]:dir(ltr), [data-carousel-next]:dir(rtl)) svg {
+    scale: -1 1;
+  }
+
+  .carousel-direction-buttons--double-chevron .carousel-direction-buttons__button:not(:disabled):is(:hover, :focus-visible) svg {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .carousel-direction-buttons--double-chevron .carousel-direction-buttons__button:not(:disabled):is(:hover, :focus-visible) svg path {
+    fill: currentColor;
+  }
+{% endstylesheet %}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="social-icons__icon social-icons__icon--button" width="120" height="36" viewBox="0 0 120 36" fill="none" aria-hidden="true" focusable="false">
+  <rect width="120" height="36" rx="4" fill="#262A2E"/>
+  <g transform="translate(8 6)">
+    <circle cx="12" cy="12" r="12" fill="#537BBC"/>
+    <path d="M9.10495341 9.9680634H10.345521V8.76234226C10.345521 8.23069391 10.3589177 7.41076511 10.7451435 6.90297312C11.1519586 6.36520282 11.7103924 5.99964313 12.6709469 5.99964313C14.2360002 5.99964313 14.8950466 6.2228882 14.8950466 6.2228882L14.5849733 8.06087173S14.0678826 7.91136452 13.5855464 7.91136449C13.1029631 7.91136449 12.670947 8.08428885 12.6709469 8.56660475V9.9680634H14.6494312L14.5112915 11.763358H12.6709469V18H10.345521V11.763358H9.10495341Z" fill="#FFFFFF"/>
+  </g>
+  <text x="37" y="24" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#FFFFFF">Facebook</text>
+</svg>

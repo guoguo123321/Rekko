@@ -1,0 +1,121 @@
+{% comment %}
+  Static collection banner using collection image metafields and editable Slide content.
+  @example Add above Heading on collection templates; configure custom.pc_banner and custom.mobile_banner.
+{% endcomment %}
+{% liquid
+  assign image = collection.metafields.custom.pc_banner.value
+  assign mobile_image = collection.metafields.custom.mobile_banner.value | default: image
+  assign image = image | default: mobile_image
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign loading = 'lazy'
+  assign fetch_priority = 'auto'
+  if section.index == 1
+    assign loading = 'eager'
+    assign fetch_priority = 'high'
+  endif
+%}
+{% if image != blank %}
+  {% if section.settings.background_color != blank %}
+    {% render 'contrast-override', background_color: section.settings.background_color, section_id: section.id %}
+  {% endif %}
+  <div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+  <div class="collection-banner__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} collection-banner__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --collection-banner-width: {{ section.settings.custom_width | escape }}; --collection-banner-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --collection-banner-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="collection-banner__banner" style="--collection-banner-ratio: {{ image.aspect_ratio }}; --collection-banner-mobile-ratio: {{ mobile_image.aspect_ratio }};">
+    <picture class="collection-banner__picture">
+      <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 375 }} 375w, {{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w, {{ mobile_image | image_url: width: 1500 }} 1500w" sizes="100vw" width="{{ mobile_image.width }}" height="{{ mobile_image.height }}">
+      {{ image | image_url: width: 3840 | image_tag: widths: '480, 750, 1100, 1500, 2000, 3000, 3840', sizes: '100vw', loading: loading, fetchpriority: fetch_priority, class: 'collection-banner__image' }}
+    </picture>
+    {% content_for 'block', type: '_collection-banner-content', id: 'static-content', closest.collection: collection %}
+  </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:joyo_collection_banner.name",
+  "class": "collection-banner",
+  "tag": "section",
+  "settings": [
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"full","options":[
+      {"value":"full","label":"t:options.full"},
+      {"value":"container","label":"t:joyo_image_swiper.container"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "enabled_on": {
+    "templates": [
+      "collection"
+    ]
+  },
+  "presets": [
+    {
+      "name": "t:joyo_collection_banner.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-content": {
+          "type": "_collection-banner-content",
+          "name": "t:names.slide",
+          "static": true,
+          "settings": {
+            "content_width": "1600px",
+            "heading_html": "",
+            "description_html": ""
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "static": true,
+              "name": "t:names.heading",
+              "settings": {
+                "text": "",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-48)",
+                "line_height": "custom",
+                "line_height_custom": "1.15",
+                "text_color": "#202020",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "padding-block-end": 16,
+                "padding_bottom_mobile": 12
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "{{ closest.collection.description }}",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.4444444",
+                "text_color": "#202020",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left"
+              }
+            }
+          },
+          "block_order": [
+            "text"
+          ]
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

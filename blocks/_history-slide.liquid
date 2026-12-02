@@ -1,0 +1,85 @@
+{% doc %}
+  History Slide containing editable Heading, Text and Image theme blocks.
+  @example Add a Slide to History and set its year label.
+{% enddoc %}
+<article id="HistorySlide-{{ section.id }}-{{ block.id }}" class="swiper-slide history__slide" aria-label="{{ block.settings.year | escape }}" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</article>
+{% schema %}
+{
+  "name": "t:names.slide",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "image"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "year",
+      "label": "t:joyo_history.year",
+      "default": "2006"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.slide",
+      "blocks": {
+        "heading": {
+          "type": "_heading",
+          "settings": {
+            "text": "<h3>The Beginning</h3>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-heading--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-28)",
+            "line_height": "custom",
+            "line_height_custom": "1.285714",
+            "text_color": "#262626"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The journey began with essential tools for tuning, timing and practice.</p>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "custom",
+            "font_size_custom": "var(--font-22)",
+            "line_height": "custom",
+            "line_height_custom": "1.636364",
+            "text_color": "#262626"
+          }
+        },
+        "image": {
+          "type": "image",
+          "settings": {
+            "image_ratio": "adapt",
+            "width": "fill",
+            "width_mobile": "fill",
+            "height": "fill"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "image"
+      ]
+    }
+  ]
+}
+{% endschema %}

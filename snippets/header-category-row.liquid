@@ -1,0 +1,46 @@
+{%- doc -%}
+  Up to five products from a navigation collection, or a resource link card.
+  @param {object} link - Merchant navigation link, including its resource object.
+  @param {string} row_id - Stable row anchor.
+  @param {number} image_border_radius - Merchant image corner radius.
+  @param {boolean} [show_empty_message] - Show the empty-collection message in place of the resource link card.
+  @example
+  {% render 'header-category-row', link: link, row_id: 'menu-row-1', image_border_radius: 8 %}
+{%- enddoc -%}
+{% liquid
+  assign menu_collection = blank
+  if link.type == 'collection_link'
+    assign menu_collection = link.object
+  elsif link.type == 'catalog_link'
+    assign menu_collection = collections.all
+  endif
+%}
+<section class="header-menu__product-row" id="{{ row_id }}" aria-label="{{ link.title | escape }}" data-category-row-id="{{ row_id }}">
+  <div class="header-menu__row-heading">
+    <h2 class="header-menu__row-title">{{ link.title | escape }}</h2>
+    <a class="header-menu__view-more" href="{{ link.url }}">{{ 'joyo_navigation.view_more' | t }}<span class="visually-hidden">: {{ link.title | escape }}</span></a>
+  </div>
+  <ul class="header-menu__product-grid list-unstyled" style="--header-menu-card-radius: {{ image_border_radius }}px;">
+    {% if menu_collection != blank and menu_collection.products_count > 0 %}
+      {% for product in menu_collection.products limit: 5 %}
+        <li>
+          <a class="header-menu__product-card" href="{{ product.url }}">
+            <div class="header-menu__product-media">
+              {% if product.featured_image != blank %}
+                {{ product.featured_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 360, 480', sizes: 'auto, (min-width: 1440px) 210px, (min-width: 990px) 16vw, 28vw', alt: product.title }}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'header-menu__product-placeholder' }}
+              {% endif %}
+            </div>
+            <span class="header-menu__product-title">{{ product.title | escape }}</span>
+            {% if product.metafields.custom.short_description.value != blank %}<span class="header-menu__product-description">{{ product.metafields.custom.short_description.value | escape | newline_to_br }}</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    {% elsif show_empty_message and menu_collection != blank %}
+      <li>{{ 'joyo_category.empty_collection' | t }}</li>
+    {% else %}
+      <li><a class="header-menu__resource-link" href="{{ link.url }}">{{ link.title | escape }}<span aria-hidden="true">&rarr;</span></a></li>
+    {% endif %}
+  </ul>
+</section>

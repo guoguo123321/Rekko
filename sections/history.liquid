@@ -1,0 +1,362 @@
+{% comment %}
+  History timeline reusing the Image swiper layout and editable Header.
+  @example Add History and edit each Slide's year, Heading, Text and Image.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'history.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<history-component class="history__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} history__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --history-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --history-padding-top-tablet: {{ section.settings.padding_top_tablet }}px; --history-padding-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --history-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --history-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="history__header">{% content_for 'block', type: '_product-list-content', id: 'static-header' %}</div>
+  <div class="history__pagination">
+    <nav class="history__years" data-history-pagination aria-label="{{ 'joyo_history.years' | t | escape }}"></nav>
+  </div>
+  <div class="swiper history__viewport" data-history-swiper tabindex="0" role="region" aria-label="{{ 'joyo_history.carousel' | t | escape }}">
+    <div class="swiper-wrapper history__track">{% content_for 'blocks' %}</div>
+  </div>
+  <span class="visually-hidden" data-history-status aria-live="polite" aria-atomic="true"></span>
+</history-component>
+{% schema %}
+{
+  "name": "t:joyo_history.name",
+  "class": "history",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_history-slide"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:joyo_image_swiper.content_width",
+      "default": "1600px",
+      "visible_if": "{{ section.settings.layout == 'custom' }}"
+    },
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding_top_tablet","label":"t:joyo_history.padding_top_tablet","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:joyo_history.padding_bottom_tablet","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_history.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "width": "fill",
+            "gap": 20,
+            "padding-block-end": 50,
+            "padding_bottom_mobile": 30
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "name": "Heading",
+              "settings": {
+                "text": "<h2>Our Journey</h2>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-48)",
+                "line_height": "custom",
+                "line_height_custom": "1.166667",
+                "text_color": "#262626"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Step by step, bringing more sounds within reach</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-18)",
+                "line_height": "custom",
+                "line_height_custom": "1.333333",
+                "text_color": "#262626"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text"
+          ]
+        },
+        "year_2006": {
+          "type": "_history-slide",
+          "settings": {
+            "year": "2006"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "text": "<h3>The Beginning</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.285714",
+                "text_color": "#262626"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>The journey began with essential tools for tuning, timing and practice.</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-22)",
+                "line_height": "custom",
+                "line_height_custom": "1.636364",
+                "text_color": "#262626"
+              }
+            },
+            "image": {
+              "type": "image",
+              "settings": {
+                "image_ratio": "adapt",
+                "width": "fill",
+                "width_mobile": "fill",
+                "height": "fill"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "image"
+          ]
+        },
+        "year_2010": {
+          "type": "_history-slide",
+          "settings": {
+            "year": "2010"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "text": "<h3>2010</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.285714",
+                "text_color": "#262626"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-22)",
+                "line_height": "custom",
+                "line_height_custom": "1.636364",
+                "text_color": "#262626"
+              }
+            },
+            "image": {
+              "type": "image",
+              "settings": {
+                "image_ratio": "adapt",
+                "width": "fill",
+                "width_mobile": "fill",
+                "height": "fill"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "image"
+          ]
+        },
+        "year_2018": {
+          "type": "_history-slide",
+          "settings": {
+            "year": "2018"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "text": "<h3>2018</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.285714",
+                "text_color": "#262626"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-22)",
+                "line_height": "custom",
+                "line_height_custom": "1.636364",
+                "text_color": "#262626"
+              }
+            },
+            "image": {
+              "type": "image",
+              "settings": {
+                "image_ratio": "adapt",
+                "width": "fill",
+                "width_mobile": "fill",
+                "height": "fill"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "image"
+          ]
+        },
+        "today": {
+          "type": "_history-slide",
+          "settings": {
+            "year": "Today"
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "text": "<h3>Today</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-heading--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-28)",
+                "line_height": "custom",
+                "line_height_custom": "1.285714",
+                "text_color": "#262626"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "var(--font-22)",
+                "line_height": "custom",
+                "line_height_custom": "1.636364",
+                "text_color": "#262626"
+              }
+            },
+            "image": {
+              "type": "image",
+              "settings": {
+                "image_ratio": "adapt",
+                "width": "fill",
+                "width_mobile": "fill",
+                "height": "fill"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "text",
+            "image"
+          ]
+        }
+      },
+      "block_order": [
+        "year_2006",
+        "year_2010",
+        "year_2018",
+        "today"
+      ]
+    }
+  ]
+}
+{% endschema %}

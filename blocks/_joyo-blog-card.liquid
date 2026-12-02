@@ -1,0 +1,19 @@
+{% doc %}
+  Shared article card: fixed image followed by reorderable date, title and excerpt blocks.
+  @example Blog posts repeats this card with closest.article.
+{% enddoc %}
+<article class="joyo-blog__card" {{ block.shopify_attributes }}>
+  {% content_for 'block', type: '_joyo-blog-image', id: 'image', closest.article: closest.article %}
+  <div class="joyo-blog__info">{% content_for 'blocks', closest.article: closest.article %}</div>
+</article>
+{% schema %}
+{
+  "name": "t:joyo_blog.card",
+  "tag": null,
+  "blocks": [
+    {"type":"_joyo-blog-date"},
+    {"type":"_joyo-blog-title"},
+    {"type":"_joyo-blog-description"}
+  ]
+}
+{% endschema %}

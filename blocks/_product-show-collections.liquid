@@ -1,0 +1,259 @@
+{% doc %}
+  Single collection or selected product list with a shared editable product card.
+{% enddoc %}
+{% liquid
+  assign product_gap = block.settings.gap | strip | default: 'clamp(12px, 2.083333vw, 25px)'
+  assign gap_units = product_gap | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' | remove: '+'
+  if gap_units == blank
+    assign product_gap = product_gap | append: 'px'
+  endif
+  assign collection = block.settings.collection
+  assign panel_id = collection.id | default: 'products'
+  assign products = collection.products
+  assign panel_title = collection.title | default: 'Products'
+  assign show_placeholders = false
+  if block.settings.items_source == 'product_list'
+    assign products = block.settings.products
+    assign panel_id = 'products'
+    assign panel_title = 'Products'
+    if block.settings.products == blank
+      assign show_placeholders = true
+    endif
+  elsif collection == blank
+    assign show_placeholders = true
+  endif
+  if show_placeholders
+    assign products = (1..5)
+  endif
+  assign carousel_id = 'CategoryViewport-' | append: section.id | append: '-' | append: panel_id
+%}
+<div class="category__collections show-pagination-pc-{{ block.settings.show_pagination_pc }} show-pagination-mb-{{ block.settings.show_pagination_mb }} show-navigation-pc-{{ block.settings.show_navigation_pc }} show-navigation-mb-{{ block.settings.show_navigation_mb }}" data-loop="{{ block.settings.swiper_loop }}" data-centered="{{ block.settings.centered }}" style="--category-gap: {{ product_gap | escape }}; --category-image-ratio: {% if block.settings.image_ratio == 'adapt' %}var(--category-original-image-ratio, 1){% else %}{{ block.settings.image_ratio }}{% endif %};" {{ block.shopify_attributes }}>
+  <div class="category__navigation">
+    <div class="category__tabs" data-category-tabs hidden aria-label="{{ 'joyo_category.collections' | t | escape }}">
+      <a class="category__tab" id="CategoryTab-{{ section.id }}-{{ panel_id }}" href="#CategoryPanel-{{ section.id }}-{{ panel_id }}" data-category-tab>{{ panel_title | escape }}</a>
+    </div>
+    {% render 'carousel-direction-buttons', controls_id: carousel_id %}
+  </div>
+  <div class="category__panel" style="{% render 'responsive-padding-style', settings: block.settings %}" id="CategoryPanel-{{ section.id }}-{{ panel_id }}" data-category-panel aria-labelledby="CategoryTab-{{ section.id }}-{{ panel_id }}">
+    <div class="swiper category__viewport" id="{{ carousel_id }}" data-category-viewport tabindex="0" role="region" aria-label="{{ panel_title | escape }}">
+      <div class="swiper-wrapper category__track">
+        {% for product in products limit: block.settings.limit %}
+          {% liquid
+            assign card_product = product
+            if show_placeholders
+              assign card_product = null
+            endif
+          %}
+          <div class="swiper-slide category__slide">{% content_for 'block', type: '_product-show-card', id: 'card', closest.product: card_product %}</div>
+        {% else %}<p class="category__empty">{{ 'joyo_category.empty_collection' | t }}</p>{% endfor %}
+      </div>
+    </div>
+    {% render 'joyo-swiper-pagination' %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_category.collections",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "items_source",
+      "label": "Collection Or Product List",
+      "options": [
+        {
+          "value": "collection",
+          "label": "Collection"
+        },
+        {
+          "value": "product_list",
+          "label": "Product List"
+        }
+      ],
+      "default": "product_list"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Used when Collection Or Product List is set to Collection."
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Product List",
+      "limit": 50,
+      "info": "Used when Collection Or Product List is set to Product List."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:joyo_category.limit",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "gap",
+      "label": "Gap",
+      "default": "clamp(12px, 2.083333vw, 25px)",
+      "info": "Examples: 20 (px), 1.5rem, 2vw, clamp(12px, 2vw, 25px)."
+    },
+    {
+      "type": "checkbox",
+      "id": "swiper_loop",
+      "label": "t:joyo_image_swiper.swiper_loop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation_pc",
+      "label": "Show navigation arrows (PC)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation_mb",
+      "label": "Show navigation arrows (Mobile)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination_pc",
+      "label": "t:settings.desktop_pagination",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination_mb",
+      "label": "t:settings.mobile_pagination",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "centered",
+      "label": "t:joyo_image_swiper.centered",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:joyo_image_swiper.ratio",
+      "default": "1",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:options.auto"
+        },
+        {
+          "value": "1",
+          "label": "1:1"
+        },
+        {
+          "value": "1.25",
+          "label": "5:4"
+        },
+        {
+          "value": "1.7777778",
+          "label": "16:9"
+        },
+        {
+          "value": "0.75",
+          "label": "3:4"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

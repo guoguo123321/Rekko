@@ -1,0 +1,191 @@
+{% comment %}
+  Image Fold: Video-style editable Header and image banner with exclusive accordion Items.
+  @example Add Image Fold, choose an image and edit each Item title and content.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign image = section.settings.image | default: section.settings.image_mobile
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div class="image-fold__section section section--{{ section_width }} spacing-style disable-section-top-offset{% if section.settings.layout == 'custom' %} image-fold__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --image-fold-width: {{ section.settings.custom_width | escape }}; --image-fold-radius: {{ section.settings.corner_radius | escape }}; --image-fold-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --image-fold-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="image-fold__header">{% content_for 'block', type: '_product-list-content', id: 'static-header' %}</div>
+  <div class="image-fold__banner{% if section.settings.content_right %} image-fold__banner--right{% endif %}">
+    <div class="image-fold__media">
+      {% if image != blank %}
+        <picture>
+          {% if section.settings.image_mobile != blank %}
+            {% assign mobile_image = section.settings.image_mobile %}
+            <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 375 }} 375w, {{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w" sizes="100vw" width="{{ mobile_image.width }}" height="{{ mobile_image.height }}">
+          {% endif %}
+          {{ image | image_url: width: 3200 | image_tag: widths: '480, 750, 1100, 1500, 2000, 2400, 3200', sizes: '100vw', loading: 'lazy', class: 'image-fold__image' }}
+        </picture>
+      {% else %}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'image-fold__image' }}
+      {% endif %}
+    </div>
+    <div class="image-fold__items">
+      <div class="image-fold__items-scroll">{% content_for 'blocks' %}</div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_image_fold.name",
+  "class": "image-fold",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {"type":"_image-fold-item"}
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"image_picker","id":"image","label":"t:settings.image"},
+    {"type":"image_picker","id":"image_mobile","label":"t:joyo_hero_image.image_mobile"},
+    {"type":"checkbox","id":"content_right","label":"t:joyo_image_fold.content_right","default":false},
+    {"type":"text","id":"corner_radius","label":"t:joyo_video.corner_radius","default":"clamp(16px,2.352941176470588vw,32px)"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_image_fold.name",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Interactive Signal Chain</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "item_1": {
+          "type": "_image-fold-item",
+          "settings": {
+            "title": "Input",
+            "content": "<p>Scrollable interactive node graph showing audio travel from guitar jack to final stereo outputs.</p>",
+            "open_by_default": true
+          }
+        },
+        "item_2": {
+          "type": "_image-fold-item",
+          "settings": {
+            "title": "3 Channels/14 Models",
+            "content": "",
+            "open_by_default": false
+          }
+        },
+        "item_3": {
+          "type": "_image-fold-item",
+          "settings": {
+            "title": "9 FX",
+            "content": "",
+            "open_by_default": false
+          }
+        },
+        "item_4": {
+          "type": "_image-fold-item",
+          "settings": {
+            "title": "Drums/30s Looper",
+            "content": "",
+            "open_by_default": false
+          }
+        },
+        "item_5": {
+          "type": "_image-fold-item",
+          "settings": {
+            "title": "Outputs",
+            "content": "",
+            "open_by_default": false
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4",
+        "item_5"
+      ]
+    }
+  ]
+}
+{% endschema %}

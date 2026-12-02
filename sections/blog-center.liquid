@@ -1,0 +1,131 @@
+{% comment %}
+  Blog center: a featured article and a scrollable recent-post list, without a carousel.
+  Tags progressively update article fragments in place; native links remain available
+  without JavaScript. On blog pages the current blog owns the content.
+  @example Add above Blog posts and select the same blog.
+{% endcomment %}
+<script src="{{ 'blog-center.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign center_blog = section.settings.blog
+  assign date_format = 'joyo_blog_center.date_format' | t
+  if request.page_type == 'blog'
+    assign center_blog = blog
+  endif
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<blog-center-component data-show-read-time="{{ section.settings.show_read_time }}" data-blog-url="{{ center_blog.url }}" data-section-id="{% if request.page_type == 'blog' %}{{ section.id }}{% endif %}" data-no-results="{{ 'joyo_blog_center.no_results' | t | escape }}" class="blog-center__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} blog-center__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}" style="{% render 'spacing-padding', settings: section.settings %} --blog-center-width: {{ section.settings.custom_width | escape }}; --blog-center-gap: {{ section.settings.heading_gap }}px; --blog-center-top-tablet: {{ section.settings.padding_top_tablet }}px; --blog-center-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --blog-center-top-mobile: {{ section.settings.padding_top_mobile }}px; --blog-center-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px; --blog-center-tag-bg: {{ section.settings.tag_background }}; --blog-center-tag-text: {{ section.settings.tag_text }};">
+  {% capture blog_center_tags %}
+      {% if center_blog != blank %}
+        <nav on:click="/selectTag" on:keydown="/handleTagKeydown" class="blog-center__tags" aria-label="{{ 'joyo_blog_center.tags' | t | escape }}">
+          <a class="blog-center__tag" href="{{ center_blog.url }}"{% if current_tags == blank or request.page_type != 'blog' %} aria-current="page"{% endif %}>{{ 'joyo_blog_center.all' | t }}</a>
+          {% for tag in center_blog.all_tags %}
+            <a class="blog-center__tag" href="{{ center_blog.url }}/tagged/{{ tag | handleize }}"{% if request.page_type == 'blog' and current_tags contains tag %} aria-current="page"{% endif %}>{{ tag | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+  {% endcapture %}
+  <div class="blog-center__inner">
+    <div class="blog-center__header">
+      {% if section.settings.heading != blank %}<h2 class="blog-center__heading">{{ section.settings.heading | escape }}</h2>{% endif %}
+
+    </div>
+    {% if center_blog != blank and center_blog.articles_count > 0 %}
+      <div class="blog-center__grid">
+        {% for post in center_blog.articles limit: 1 %}
+          {% liquid
+            assign image_loading = 'lazy'
+            if section.index != blank and section.index <= 2
+              assign image_loading = 'eager'
+            endif
+            assign read_minutes = post.content | strip_html | split: ' ' | size | divided_by: 200.0 | ceil | at_least: 1
+          %}
+          <article class="blog-center__feature">
+            <a class="blog-center__feature-link" href="{{ post.url }}">
+              {% if post.image != blank %}
+                {{ post.image | image_url: width: 2000 | image_tag: class: 'blog-center__feature-image', widths: '400, 600, 800, 1000, 1400, 1600, 2000', sizes: '(min-width: 990px) 65vw, 100vw', loading: image_loading, alt: post.image.alt }}
+              {% else %}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'blog-center__feature-image' }}
+              {% endif %}
+              <div class="blog-center__feature-content">
+                <h3 class="blog-center__feature-title">{{ post.title | escape }}</h3>
+                <p class="blog-center__meta"><time datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: date_format }}</time>{% if section.settings.show_read_time %}<span class="blog-center__read-time"> · {{ 'joyo_blog_center.read_time' | t: minutes: read_minutes }}</span>{% endif %}</p>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
+          <aside class="blog-center__latest" aria-label="{{ section.settings.latest_heading | escape }}">
+            <div class="blog-center__latest-inner">
+            {{ blog_center_tags }}
+            <div class="blog-center__recent"{% if center_blog.articles.size <= 1 %} hidden{% endif %}>
+            {% if section.settings.latest_heading != blank %}<h3 class="blog-center__latest-heading">{{ section.settings.latest_heading | escape }}</h3>{% endif %}
+            <ul class="blog-center__list" role="list" tabindex="0" aria-label="{{ section.settings.latest_heading | default: section.settings.heading | escape }}">
+              {% for post in center_blog.articles offset: 1 %}
+                <li class="blog-center__item">
+                  <a class="blog-center__post" href="{{ post.url }}">
+                    <div class="blog-center__thumbnail">
+                      {% if post.image != blank %}
+                        {{ post.image | image_url: width: 240 | image_tag: widths: '100, 160, 240', sizes: '(max-width: 749px) 80px, 100px', loading: 'lazy', alt: '' }}
+                      {% else %}
+                        {{ 'image' | placeholder_svg_tag }}
+                      {% endif %}
+                    </div>
+                    <div class="blog-center__post-content">
+                      <h4 class="blog-center__post-title">{{ post.title | escape }}</h4>
+                      <time class="blog-center__post-date" datetime="{{ post.published_at | date: '%Y-%m-%d' }}">{{ post.published_at | date: date_format }}</time>
+                    </div>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+            </div>
+            </div>
+          </aside>
+      </div>
+    {% else %}
+      {{ blog_center_tags }}
+      <p class="blog-center__empty">{{ 'joyo_blog_center.empty' | t }}</p>
+    {% endif %}
+  </div>
+  <span class="visually-hidden" role="status" data-blog-center-status data-loading="{{ 'joyo_blog_center.loading' | t | escape }}" data-updated="{{ 'joyo_blog_center.updated' | t | escape }}" data-error="{{ 'joyo_blog_center.error' | t | escape }}"></span>
+</blog-center-component>
+{% schema %}
+{
+  "name": "t:joyo_blog_center.name",
+  "class": "blog-center",
+  "tag": "section",
+  "disabled_on": {"groups": ["header", "footer"]},
+  "settings": [
+    {"type":"blog","id":"blog","label":"t:settings.blog","info":"t:joyo_blog_center.blog_info"},
+    {"type":"text","id":"heading","label":"t:settings.heading","default":"Blog Center"},
+    {"type":"text","id":"latest_heading","label":"t:joyo_blog_center.latest_heading","default":"Latest Posts"},
+    {"type":"checkbox","id":"show_read_time","label":"t:joyo_blog_center.show_read_time","default":true},
+    {"type":"select","id":"layout","label":"t:settings.layout","default":"container","options":[
+      {"value":"full","label":"t:options.full"},
+      {"value":"container","label":"t:joyo_image_swiper.container"},
+      {"value":"custom","label":"t:joyo_image_swiper.custom"}
+    ]},
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"range","id":"heading_gap","label":"t:joyo_blog_center.heading_gap","min":0,"max":100,"step":1,"unit":"px","default":60},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"color","id":"tag_background","label":"t:joyo_blog_center.tag_background","default":"#FF5B02"},
+    {"type":"color","id":"tag_text","label":"t:joyo_blog_center.tag_text","default":"#FFFFFF"},
+    {"type":"header","content":"t:content.padding_desktop"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"header","content":"t:joyo_blog.padding_tablet"},
+    {"type":"range","id":"padding_top_tablet","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":70},
+    {"type":"header","content":"t:content.joyo_padding_mobile"},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30}
+  ],
+  "presets": [{"name":"t:joyo_blog_center.name","category":"t:categories.storytelling"}]
+}
+{% endschema %}

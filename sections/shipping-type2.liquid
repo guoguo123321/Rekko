@@ -1,0 +1,837 @@
+{% comment %}
+  Shipping Type2: centered specifications with editable Shipping blocks.
+  @example Add Shipping Type2 in the theme editor; edit each specification.
+{% endcomment %}
+{{ 'swiper.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'image-swiper.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% liquid
+  assign carousel_id = 'ShippingType2-' | append: section.id
+  assign devices = 'dk,tb,mb' | split: ','
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<image-swiper-component
+  class="shipping__section shipping-type2__section show-pagination-pc-{{ section.settings.show_pagination_pc }} show-pagination-mb-{{ section.settings.show_pagination_mb }} show-navigation-pc-{{ section.settings.show_navigation_pc }} show-navigation-mb-{{ section.settings.show_navigation_mb }} section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} shipping__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  data-loop="{{ section.settings.swiper_loop }}" data-centered="{{ section.settings.centered }}" data-autoplay="{{ section.settings.autoplay }}" data-speed="{{ section.settings.autoplay_speed }}"
+  style="{% render 'spacing-padding', settings: section.settings %} --image-swiper-content-width: {{ section.settings.custom_width | default: '1600px' | escape }}; --image-swiper-padding-top-mobile: {{ section.settings.padding_top_mobile }}px; --image-swiper-padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% for device in devices %}
+      {% liquid
+        assign setting_id = 'col_' | append: device
+        assign columns = section.settings[setting_id]
+        if columns == 'custom'
+          assign custom_id = setting_id | append: '_custom'
+          assign columns = section.settings[custom_id] | strip | replace: ',', '.' | plus: 0
+        endif
+        assign columns = columns | plus: 0
+        if columns <= 0 or columns == blank
+          case device
+            when 'dk'
+              assign columns = 4
+            when 'tb'
+              assign columns = 2
+            else
+              assign columns = 1
+          endcase
+        endif
+        assign columns = columns | at_least: 0.25 | at_most: 20
+      %}
+      --image-swiper-col-{{ device }}: {{ columns }};
+    {% endfor %}
+    --shipping-divider-color: {{ section.settings.divider_color }}; --shipping-item-background: {{ section.settings.item_background }}; --shipping-item-border-width: {% if section.settings.item_border %}{{ section.settings.item_border_width }}px{% else %}0px{% endif %}; --shipping-item-border-color: {{ section.settings.item_border_color }}; --shipping-item-radius: {{ section.settings.item_radius | default: 'var(--border-radius-24)' | escape }};"
+>
+  <div class="shipping__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  <div id="{{ carousel_id }}" class="swiper shipping__viewport" data-image-swiper tabindex="0" role="region" aria-label="{{ 'joyo_shipping.carousel' | t | escape }}">
+    <div class="swiper-wrapper shipping__track">{% content_for 'blocks' %}</div>
+  </div>
+  {% render 'joyo-swiper-pagination' %}
+</image-swiper-component>
+
+{% stylesheet %}
+  .shipping-type2__section { --shipping-gap: 0px; }
+  .shipping-type2__section .shipping__slice-content { align-items: center; }
+  .shipping-type2__section .shipping__media { margin-inline: auto; color: #282828; }
+  .shipping-type2__section .shipping__slice { position: relative; }
+  .shipping-type2__section .shipping__slice + .shipping__slice::before {
+    content: ''; position: absolute; inset-block: 0; inset-inline-start: 0;
+    width: 1px; background: var(--shipping-divider-color);
+  }
+  .shipping-type2__section[data-loop='false'] > .swiper.shipping__viewport.swiper-initialized {
+    overflow: hidden; clip-path: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Shipping Type2",
+  "class": "shipping shipping-type2",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "_shipping-slice"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "text",
+      "id": "custom_width",
+      "label": "t:joyo_image_swiper.content_width",
+      "default": "1600px",
+      "visible_if": "{{ section.settings.layout == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "checkbox",
+      "id": "swiper_loop",
+      "label": "t:joyo_image_swiper.swiper_loop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation_pc",
+      "label": "Show navigation arrows (PC)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation_mb",
+      "label": "Show navigation arrows (Mobile)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination_pc",
+      "label": "t:settings.desktop_pagination",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination_mb",
+      "label": "t:settings.mobile_pagination",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:joyo_image_swiper.items"
+    },
+    {
+      "type": "select",
+      "id": "col_dk",
+      "label": "t:joyo_image_swiper.desktop",
+      "default": "5",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "col_dk_custom",
+      "label": "t:joyo_image_swiper.custom_count",
+      "default": "1.8",
+      "info": "t:joyo_image_swiper.custom_info",
+      "visible_if": "{{ section.settings.col_dk == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "col_tb",
+      "label": "t:joyo_image_swiper.tablet",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "col_tb_custom",
+      "label": "t:joyo_image_swiper.custom_count",
+      "default": "1.5",
+      "info": "t:joyo_image_swiper.custom_info",
+      "visible_if": "{{ section.settings.col_tb == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "col_mb",
+      "label": "t:joyo_image_swiper.mobile",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "col_mb_custom",
+      "label": "t:joyo_image_swiper.custom_count",
+      "default": "1.1",
+      "info": "t:joyo_image_swiper.custom_info",
+      "visible_if": "{{ section.settings.col_mb == 'custom' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "centered",
+      "label": "t:joyo_image_swiper.centered",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:joyo_logo_list.swiper_item"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#dddddd"
+    },
+    {
+      "type": "color",
+      "id": "item_background",
+      "label": "t:settings.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_border",
+      "label": "t:joyo_logo_list.border",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "item_border_width",
+      "label": "t:settings.border_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.item_border }}"
+    },
+    {
+      "type": "color",
+      "id": "item_border_color",
+      "label": "t:joyo_logo_list.border_color",
+      "default": "#ececec",
+      "visible_if": "{{ section.settings.item_border }}"
+    },
+    {
+      "type": "text",
+      "id": "item_radius",
+      "label": "t:joyo_logo_list.border_radius",
+      "default": "0px"
+    },
+    {
+      "type": "header",
+      "content": "t:content.navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:settings.auto_rotate_slides",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "t:settings.speed",
+      "min": 3,
+      "max": 7,
+      "step": 1,
+      "unit": "s",
+      "default": 4,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shipping Type2",
+      "category": "t:categories.banners",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "center",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 18,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 44,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 32,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h2><strong>Key Specs</strong></h2>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "clamp(32px, 3.5vw, 44px)",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            },
+            "subtitle": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Built for real players.</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "16px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "title",
+            "subtitle"
+          ]
+        },
+        "battery": {
+          "type": "_shipping-slice",
+          "settings": {
+            "padding-inline-start": 16,
+            "padding-inline-end": 16,
+            "padding-block-start": 8,
+            "padding-block-end": 8,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "padding_top_mobile": 8,
+            "padding_bottom_mobile": 8
+          },
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 7V3h18v4\"/><rect x=\"10\" y=\"7\" width=\"28\" height=\"37\" rx=\"3\"/><path d=\"M14 12h20v27H14z\"/><path d=\"m26 16-7 11h9l-5 9\"/></svg>",
+                "width": "40px",
+                "padding-block-end": 20,
+                "padding_bottom_mobile": 20
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3>Battery Life</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "16px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Up to 6 hours<br>continuous recording</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "12px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "weight": {
+          "type": "_shipping-slice",
+          "settings": {
+            "padding-inline-start": 16,
+            "padding-inline-end": 16,
+            "padding-block-start": 8,
+            "padding-block-end": 8,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "padding_top_mobile": 8,
+            "padding_bottom_mobile": 8
+          },
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"40\" height=\"40\" rx=\"2\"/><path d=\"M12 29a12 12 0 0 1 24 0M24 28l5-8\"/></svg>",
+                "width": "40px",
+                "padding-block-end": 20,
+                "padding_bottom_mobile": 20
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3>Weight</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "16px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>~310g (0.68 lb)</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "12px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "dimensions": {
+          "type": "_shipping-slice",
+          "settings": {
+            "padding-inline-start": 16,
+            "padding-inline-end": 16,
+            "padding-block-start": 8,
+            "padding-block-end": 8,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "padding_top_mobile": 8,
+            "padding_bottom_mobile": 8
+          },
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 36 29-29 7 7-29 29-9 2 2-9ZM31 11l7 7M8 34l7 7M6 12l8-8 9 9M10 9l5 5M6 14l4 4M35 26l9 9-8 8-9-9M34 35l4 4\"/></svg>",
+                "width": "40px",
+                "padding-block-end": 20,
+                "padding_bottom_mobile": 20
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3>Dimensions</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "16px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>120 × 85 × 44 mm<br>(4.7 × 3.4 × 1.7 in)</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "12px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "storage": {
+          "type": "_shipping-slice",
+          "settings": {
+            "padding-inline-start": 16,
+            "padding-inline-end": 16,
+            "padding-block-start": 8,
+            "padding-block-end": 8,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "padding_top_mobile": 8,
+            "padding_bottom_mobile": 8
+          },
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"40\" height=\"40\" rx=\"3\"/><path d=\"M12 4v18h24V4M27 4v11\"/></svg>",
+                "width": "40px",
+                "padding-block-end": 20,
+                "padding_bottom_mobile": 20
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3>Storage</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "16px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Built-in 128GB<br>Expandable via SD</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "12px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        },
+        "camera": {
+          "type": "_shipping-slice",
+          "settings": {
+            "padding-inline-start": 16,
+            "padding-inline-end": 16,
+            "padding-block-start": 8,
+            "padding-block-end": 8,
+            "padding_left_mobile": 16,
+            "padding_right_mobile": 16,
+            "padding_top_mobile": 8,
+            "padding_bottom_mobile": 8
+          },
+          "blocks": {
+            "image": {
+              "type": "_shipping-image",
+              "settings": {
+                "media_type": "svg",
+                "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"12\" width=\"29\" height=\"25\" rx=\"2\"/><path d=\"m33 20 11-6v21l-11-6Z\"/></svg>",
+                "width": "40px",
+                "padding-block-end": 20,
+                "padding_bottom_mobile": 20
+              }
+            },
+            "title": {
+              "type": "text",
+              "settings": {
+                "text": "<h3>Camera</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "16px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 8,
+                "padding_bottom_mobile": 8
+              }
+            },
+            "description": {
+              "type": "text",
+              "settings": {
+                "text": "<p>4K Ultra HD<br>AI Auto-Tracking</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "center",
+                "text_alignment": "center",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "custom",
+                "font_size_custom": "12px",
+                "line_height": "custom",
+                "line_height_custom": "1.4",
+                "text_color": "#111111",
+                "padding-block-end": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          },
+          "block_order": [
+            "image",
+            "title",
+            "description"
+          ]
+        }
+      },
+      "block_order": [
+        "battery",
+        "weight",
+        "dimensions",
+        "storage",
+        "camera"
+      ],
+      "settings": {
+        "col_dk": "5",
+        "col_tb": "3",
+        "col_mb": "1",
+        "item_background": "#ffffff",
+        "item_border": false,
+        "item_radius": "0px",
+        "show_navigation_pc": false,
+        "show_navigation_mb": false,
+        "padding-block-start": 80,
+        "padding-block-end": 80,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40,
+        "background_color": "#ffffff",
+        "layout": "custom",
+        "custom_width": "1120px"
+      }
+    }
+  ]
+}
+{% endschema %}

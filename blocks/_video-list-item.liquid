@@ -1,0 +1,76 @@
+{% liquid
+  assign media_type = block.settings.media_type | default: 'video'
+  assign video = block.settings.video
+  assign cover = block.settings.cover | default: video.preview_image
+  assign image_alt = block.settings.image_alt | default: cover.alt
+  assign avatar = block.settings.avatar
+  assign name = block.settings.name
+  assign video_label = block.settings.image_alt | default: name | default: 'Video'
+%}
+
+<div class="swiper-slide image-swiper__slide" {{ block.shopify_attributes }}>
+  <div class="image-swiper__card video-list__card">
+    {% if media_type == 'video' and video != blank %}
+      {% assign poster = cover | image_url: width: 1600 %}
+      {{ video | video_tag: class: 'image-swiper__image', poster: poster, controls: false, autoplay: false, preload: 'none', playsinline: true, aria-label: video_label }}
+      <button
+        type="button"
+        class="image-swiper__video-play video-list__play swiper-no-swiping"
+        data-image-video-play
+        on:click="/playVideo"
+        aria-label="{{ 'accessibility.play_video' | t | escape }}"
+        data-play-label="{{ 'accessibility.play_video' | t | escape }}"
+        data-pause-label="{{ 'accessibility.pause_video' | t | escape }}"
+        hidden
+      >
+        <svg width="49" height="49" viewBox="0 0 49 49" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="24.5" cy="24.5" r="22.8667" fill="#000" fill-opacity=".5"/>
+          <circle cx="24.5" cy="24.5" r="23.6833" stroke="currentColor" stroke-width="1.6333"/>
+          <path class="video-list__play-icon" d="M20.9933 17.4836v14l12.126-7z" fill="currentColor"/>
+          <path class="video-list__pause-icon" d="M18.5 17.5h4v14h-4zm8 0h4v14h-4z" fill="currentColor"/>
+        </svg>
+      </button>
+      <span class="visually-hidden" role="status" data-image-video-status data-error="{{ 'accessibility.joyo_video_play_error' | t | escape }}"></span>
+    {% elsif cover != blank %}
+      {{ cover | image_url: width: 1600 | image_tag: widths: '320, 480, 640, 800, 1200, 1600', sizes: 'auto, 100vw', loading: 'lazy', class: 'image-swiper__image', alt: image_alt }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'image-swiper__image' }}
+    {% endif %}
+
+    {% if avatar != blank or name != blank %}
+      <div class="video-list__profile">
+        {% if avatar != blank %}
+          {{ avatar | image_url: width: 138, height: 138, crop: 'center' | image_tag: widths: '46, 92, 138', sizes: '46px', loading: 'lazy', class: 'video-list__avatar', alt: '' }}
+        {% endif %}
+        {% if name != blank %}
+          <span>{{ name | escape }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Video item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "t:joyo_hero_swiper.media_type",
+      "default": "video",
+      "options": [
+        {"value":"image","label":"t:settings.image"},
+        {"value":"video","label":"t:settings.video"}
+      ]
+    },
+    {"type":"image_picker","id":"cover","label":"t:settings.image","info":"This image is also used as the cover in Video mode."},
+    {"type":"text","id":"image_alt","label":"Image Alt"},
+    {"type":"video","id":"video","label":"t:settings.video","visible_if":"{{ block.settings.media_type == 'video' }}"},
+    {"type":"image_picker","id":"avatar","label":"Avatar"},
+    {"type":"text","id":"name","label":"Name"}
+  ],
+  "presets": [{"name":"Video item"}]
+}
+{% endschema %}

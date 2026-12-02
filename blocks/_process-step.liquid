@@ -1,0 +1,39 @@
+{% doc %}
+  Renders an editable card and its position in the Process section.
+  @example Rendered by Process through content_for 'blocks'.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image
+  assign step_label_parts = 'joyo_process.step_label' | t: number: '[number]' | split: '[number]'
+%}
+<li class="process__step" {{ block.shopify_attributes }}>
+  <div class="process__card">
+    {% if image != blank %}
+      <div class="process__media">
+        {{ image | image_url: width: 1440 | image_tag: widths: '320, 480, 640, 800, 1000, 1440', sizes: 'auto, (min-width: 1200px) 17vw, (min-width: 750px) 50vw, (min-width: 360px) 320px, 100vw', loading: 'lazy', class: 'process__image' }}
+      </div>
+    {% endif %}
+    <div class="process__body">
+      <span class="process__number" aria-hidden="true" data-label-prefix="{{ step_label_parts[0] | escape }}" data-label-suffix="{{ step_label_parts[1] | escape }}"></span>
+      {% if block.settings.title != blank %}
+        <h3 class="process__title">{{ block.settings.title | escape }}</h3>
+      {% endif %}
+      {% if block.settings.description != blank %}
+        <div class="process__description rte">{{ block.settings.description }}</div>
+      {% endif %}
+    </div>
+  </div>
+</li>
+
+{% schema %}
+{
+  "name": "t:joyo_process.step",
+  "tag": null,
+  "settings": [
+    {"type":"image_picker","id":"image","label":"t:settings.image"},
+    {"type":"text","id":"title","label":"t:settings.heading"},
+    {"type":"richtext","id":"description","label":"t:joyo_process.description"}
+  ],
+  "presets": [{"name":"t:joyo_process.step"}]
+}
+{% endschema %}

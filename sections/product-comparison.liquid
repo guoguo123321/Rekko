@@ -1,0 +1,292 @@
+{% comment %}
+  Product Comparison: two merchant-selected products with editable comparison rows.
+  @example Add Product Comparison, select products in column order, then edit each row.
+{% endcomment %}
+{% liquid
+  assign section_width = 'full-width'
+  if section.settings.layout == 'container'
+    assign section_width = 'page-width'
+  endif
+  assign products = section.settings.products
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+%}
+<div class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"></div>
+<div class="product-comparison__section section section--{{ section_width }} spacing-style{% if section.settings.layout == 'custom' %} product-comparison__section--custom{% endif %}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  style="{% render 'spacing-padding', settings: section.settings %} --product-comparison-width: {{ section.settings.custom_width | escape }}; --product-comparison-bottom-tablet: {{ section.settings.padding_bottom_tablet }}px; --product-comparison-top-mobile: {{ section.settings.padding_top_mobile }}px; --product-comparison-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;">
+  <div class="product-comparison__header">
+    {% content_for 'block', type: '_product-list-content', id: 'static-header' %}
+  </div>
+  {% if products != blank %}
+    <div class="product-comparison__scroll" role="region" aria-label="{{ 'joyo_product_comparison.table' | t | escape }}" tabindex="0">
+      <div class="product-comparison__content">
+        <div class="product-comparison__products">
+          {% for comparison_product in products %}
+            {% liquid
+              assign image_setting = 'product_image_' | append: forloop.index
+              assign comparison_image = section.settings[image_setting] | default: comparison_product.featured_image
+              assign comparison_image_alt = comparison_image.alt | default: comparison_product.title
+            %}
+            <div class="product-comparison__product product-comparison__product--{{ forloop.index }}">
+              <a class="product-comparison__image" href="{{ comparison_product.url }}" aria-label="{{ comparison_product.title | escape }}">
+                {% if comparison_image != blank %}
+                  {{ comparison_image | image_url: width: 603 | image_tag: widths: '120,180,201,402,603', sizes: '(min-width: 1200px) 201px, (min-width: 750px) 16.75vw, 120px', loading: 'lazy', alt: comparison_image_alt }}
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'product-comparison__placeholder' }}
+                {% endif %}
+              </a>
+              <h3 class="product-comparison__title"><a href="{{ comparison_product.url }}">{{ comparison_product.title | escape }}</a></h3>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="product-comparison__panel">
+          <table class="product-comparison__table" role="table">
+            <caption class="visually-hidden">{{ 'joyo_product_comparison.table' | t }}</caption>
+            <colgroup><col class="product-comparison__label-column"><col class="product-comparison__first-column"><col></colgroup>
+            <thead class="visually-hidden" role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{{ 'joyo_product_comparison.feature' | t }}</th>{% for comparison_product in products %}<th scope="col" role="columnheader">{{ comparison_product.title | escape }}</th>{% endfor %}</tr></thead>
+            <tbody role="rowgroup">
+              {% content_for 'blocks' %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% elsif request.design_mode %}
+    <p>{{ 'joyo_product_comparison.select_products' | t }}</p>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_product_comparison.name",
+  "class": "product-comparison",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:options.full"
+        },
+        {
+          "value": "container",
+          "label": "t:joyo_image_swiper.container"
+        },
+        {
+          "value": "custom",
+          "label": "t:joyo_image_swiper.custom"
+        }
+      ],
+      "default": "container"
+    },
+    {"type":"text","id":"custom_width","label":"t:joyo_image_swiper.content_width","default":"1600px","visible_if":"{{ section.settings.layout == 'custom' }}"},
+    {"type":"color","id":"background_color","label":"t:settings.background_color"},
+    {"type":"product_list","id":"products","label":"t:joyo_product_comparison.products","limit":2,"info":"t:joyo_product_comparison.products_info"},
+    {"type":"image_picker","id":"product_image_1","label":"t:joyo_product_comparison.image_first"},
+    {"type":"image_picker","id":"product_image_2","label":"t:joyo_product_comparison.image_second"},
+    {"type":"range","id":"padding-block-start","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding-block-end","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":100},
+    {"type":"range","id":"padding_top_mobile","label":"t:settings.top","min":0,"max":150,"step":2,"unit":"px","default":0},
+    {"type":"range","id":"padding_bottom_mobile","label":"t:settings.bottom","min":0,"max":150,"step":2,"unit":"px","default":30},
+    {"type":"range","id":"padding_bottom_tablet","label":"t:joyo_wind_swiper.tablet_padding","min":0,"max":150,"step":2,"unit":"px","default":70}
+  ],
+  "blocks": [
+    {"type":"_product-comparison-row"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_product_comparison.name",
+      "category": "t:categories.products",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 12,
+            "width": "fill",
+            "custom_width": "100%",
+            "width_mobile": "fill",
+            "custom_width_mobile": "100%",
+            "height": "fit",
+            "custom_height": "100%",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 60,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 30,
+            "padding_left_mobile": 0,
+            "padding_right_mobile": 0
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Generational Comparison</h2>",
+                "type_preset": "h2",
+                "width": "100%"
+              }
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "row_1": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Core Identity",
+            "first": "2-Channel Pedal-style Amp",
+            "second": "Integrated Amp/FX/Drum/Looper/OTG Rig"
+          }
+        },
+        "row_2": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Channels & Tones",
+            "first": "Clean & OD (Classic/Hi-Gain)",
+            "second": "3 Independent Channels with Preset Store"
+          }
+        },
+        "row_3": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Amp Models",
+            "first": "No standalone amp modeling engine",
+            "second": "14 Built-in Amp Models (Clean to High-Gain)"
+          }
+        },
+        "row_4": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Onboard Multi-FX",
+            "first": "Single Delay effect only (Max 500ms)",
+            "second": "9 Studio Multi-FX (5 Mod, 2 Delay, 2 Reverb)"
+          }
+        },
+        "row_5": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Drum Machine",
+            "first": "None",
+            "second": "36 Rhythms with Precision BPM & Level Control"
+          }
+        },
+        "row_6": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Phrase Looper",
+            "first": "None",
+            "second": "Up to 30 Seconds Looper with Overdub"
+          }
+        },
+        "row_7": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Display & Tuner",
+            "first": "No display; No tuner",
+            "second": "High-Contrast LCD Display + Built-in Tuner"
+          }
+        },
+        "row_8": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Rated Output Power",
+            "first": "2 × 4W (Total 8W)",
+            "second": "Dual 40mm 8W drivers; Rated Continuous 5W × 2 (10W RMS)"
+          }
+        },
+        "row_9": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Bluetooth Playback",
+            "first": "Bluetooth 4.0 Audio",
+            "second": "Modern Low-Latency Bluetooth Audio with Independent Aux Volume"
+          }
+        },
+        "row_10": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Recording & Outputs",
+            "first": "Guitar In & Headphones Out only",
+            "second": "USB-C OTG Direct + Line In + Phones + Line Out + Balanced Out"
+          }
+        },
+        "row_11": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Charging Port & Specs",
+            "first": "Proprietary 9V/3A DC Adapter",
+            "second": "Universal USB-C (Requires ≥10W; Fast charging NOT supported)"
+          }
+        },
+        "row_12": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Battery & Runtime",
+            "first": "7.4V 2200mAh Li-ion (~3h runtime)",
+            "second": "7.4V 2200mAh Optimized Circuit (~5h runtime; ~3h full charge)"
+          }
+        },
+        "row_13": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Dimensions & Weight",
+            "first": "183 × 156 × 75 mm; 680g",
+            "second": "161 × 182 × 70 mm; 940g (excluding phone bracket)"
+          }
+        },
+        "row_14": {
+          "type": "_product-comparison-row",
+          "settings": {
+            "label": "Bundled Accessory",
+            "first": "None",
+            "second": "Included Heavy-Duty Foldable Metal Phone/Sheet Stand"
+          }
+        }
+      },
+      "block_order": [
+        "row_1",
+        "row_2",
+        "row_3",
+        "row_4",
+        "row_5",
+        "row_6",
+        "row_7",
+        "row_8",
+        "row_9",
+        "row_10",
+        "row_11",
+        "row_12",
+        "row_13",
+        "row_14"
+      ]
+    }
+  ]
+}
+{% endschema %}

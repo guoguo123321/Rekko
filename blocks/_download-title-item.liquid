@@ -1,0 +1,640 @@
+{% doc %}
+  Download Content Item contains movable Header and Text blocks with independent desktop and mobile padding.
+  Saved text-only Items retain their text and optional anchor until replaced with child blocks.
+  @example Set Target Id to manuals and use manuals in a Download Title Item to link here.
+{% enddoc %}
+{% capture children %}{% content_for 'blocks' %}{% endcapture %}
+{% liquid
+  assign anchor_id = block.settings.anchor_id | strip
+  assign first_character = anchor_id | slice: 0
+  if first_character == '#'
+    assign anchor_id = anchor_id | remove_first: '#' | strip
+  endif
+  assign children = children | strip
+  assign legacy_content = false
+  if block.blocks.size == 0 and block.settings.text != blank
+    assign legacy_content = true
+  endif
+%}
+<div
+  {% if anchor_id != blank %}id="{{ anchor_id | escape }}"{% endif %}
+  class="download-title__item{% if legacy_content %} download-title__item--legacy{% endif %}"
+  style="{% render 'spacing-padding', settings: block.settings %}
+    --download-title-item-padding-top-mobile: {{ block.settings.padding_top_mobile }}px;
+    --download-title-item-padding-bottom-mobile: {{ block.settings.padding_bottom_mobile }}px;
+    --download-title-item-padding-start-mobile: {{ block.settings.padding_left_mobile }}px;
+    --download-title-item-padding-end-mobile: {{ block.settings.padding_right_mobile }}px;"
+  {{ block.shopify_attributes }}
+>
+  {% if legacy_content %}
+    {% liquid
+      assign target_id = block.settings.target_id | strip | remove_first: '#'
+      assign visible_text = block.settings.text | strip_html | strip
+    %}
+    <div id="DownloadTitleText-{{ section.id }}-{{ block.id }}">{% render 'text', block: block %}</div>
+    {% if target_id != blank and visible_text != blank %}
+      <a class="download-title__legacy-link" href="#{{ target_id | url_encode | replace: '+', '%20' | escape }}" aria-labelledby="DownloadTitleText-{{ section.id }}-{{ block.id }}">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+          <path d="m2 6 7 7 7-7" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </a>
+    {% endif %}
+  {% else %}
+    {{ children }}
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .download-title__item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .download-title__item:not(.download-title__item--legacy) {
+    padding-block: var(--download-title-item-padding-top-mobile) var(--download-title-item-padding-bottom-mobile);
+    padding-inline: var(--download-title-item-padding-start-mobile) var(--download-title-item-padding-end-mobile);
+  }
+
+  .download-title__item .divider {
+    justify-content: start;
+  }
+
+  .download-title__item ul,
+  .download-title__item ol {
+    padding-inline-start: 1.5em;
+  }
+
+  .download-title__item li + li {
+    margin-block-start: 0.75em;
+  }
+
+  .download-title__item--legacy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .download-title__legacy-link {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: inherit;
+  }
+
+  @media screen and (min-width: 750px) {
+    .download-title__item:not(.download-title__item--legacy) {
+      padding-block: var(--padding-block-start) var(--padding-block-end);
+      padding-inline: var(--padding-inline-start) var(--padding-inline-end);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:joyo_download_center.item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "t:joyo_download_title.target_id",
+      "info": "t:joyo_download_title.anchor_id_info"
+    },
+    {
+      "type": "liquid",
+      "id": "text",
+      "label": "t:settings.joyo_html",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "target_id",
+      "label": "t:joyo_download_title.target_id",
+      "info": "t:joyo_download_title.target_id_info",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.layout",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:settings.width",
+      "options": [
+        {
+          "value": "fit-content",
+          "label": "t:options.fit"
+        },
+        {
+          "value": "100%",
+          "label": "t:options.fill"
+        }
+      ],
+      "default": "fit-content",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "t:settings.max_width",
+      "options": [
+        {
+          "value": "narrow",
+          "label": "t:options.narrow"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "none",
+          "label": "t:options.none"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "max_width_custom",
+      "label": "t:settings.custom_width",
+      "default": "600px",
+      "info": "t:info.joyo_custom_max_width",
+      "visible_if": "{{ block.settings.text != blank and block.settings.max_width == 'custom' }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:settings.alignment",
+      "default": "left",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "t:settings.joyo_text_alignment",
+      "default": "left",
+      "visible_if": "{{ block.settings.text != blank and block.settings.width == 'fit-content' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.typography",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:settings.preset",
+      "options": [
+        {
+          "value": "rte",
+          "label": "t:options.default"
+        },
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "h5",
+          "label": "t:options.h5"
+        },
+        {
+          "value": "h6",
+          "label": "t:options.h6"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "rte",
+      "info": "t:info.edit_presets_in_theme_settings",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "t:settings.font",
+      "options": [
+        {
+          "value": "var(--font-body--family)",
+          "label": "t:options.body"
+        },
+        {
+          "value": "var(--font-subheading--family)",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "var(--font-heading--family)",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "var(--font-accent--family)",
+          "label": "t:options.accent"
+        }
+      ],
+      "default": "var(--font-body--family)",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "t:settings.size",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.default"
+        },
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        },
+        {
+          "value": "1.25rem",
+          "label": "20px"
+        },
+        {
+          "value": "1.5rem",
+          "label": "24px"
+        },
+        {
+          "value": "2rem",
+          "label": "32px"
+        },
+        {
+          "value": "2.5rem",
+          "label": "40px"
+        },
+        {
+          "value": "3rem",
+          "label": "48px"
+        },
+        {
+          "value": "3.5rem",
+          "label": "56px"
+        },
+        {
+          "value": "4.5rem",
+          "label": "72px"
+        },
+        {
+          "value": "5.5rem",
+          "label": "88px"
+        },
+        {
+          "value": "7.5rem",
+          "label": "120px"
+        },
+        {
+          "value": "9.5rem",
+          "label": "152px"
+        },
+        {
+          "value": "11.5rem",
+          "label": "184px"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "1rem",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "text",
+      "id": "font_size_custom",
+      "label": "t:settings.joyo_custom_font_size",
+      "default": "16",
+      "info": "t:info.joyo_custom_font_size_info",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' and block.settings.font_size == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "line_height",
+      "label": "t:settings.line_height",
+      "options": [
+        {
+          "value": "tight",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "loose",
+          "label": "t:options.loose"
+        },
+        {
+          "value": "custom",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "text",
+      "id": "line_height_custom",
+      "label": "t:settings.joyo_custom_line_height",
+      "default": "1.5",
+      "info": "t:info.joyo_custom_line_height_info",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' and block.settings.line_height == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "letter_spacing",
+      "label": "t:settings.letter_spacing",
+      "options": [
+        {
+          "value": "tight",
+          "label": "t:options.tight"
+        },
+        {
+          "value": "normal",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "loose",
+          "label": "t:options.loose"
+        }
+      ],
+      "default": "normal",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "wrap",
+      "label": "t:settings.wrap",
+      "options": [
+        {
+          "value": "pretty",
+          "label": "t:options.pretty"
+        },
+        {
+          "value": "balance",
+          "label": "t:options.balance"
+        },
+        {
+          "value": "nowrap",
+          "label": "t:options.none"
+        }
+      ],
+      "visible_if": "{{ block.settings.text != blank and block.settings.type_preset == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:settings.text_color",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "background",
+      "label": "t:settings.background",
+      "default": false,
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "alpha": true,
+      "default": "#00000026",
+      "visible_if": "{{ block.settings.text != blank and block.settings.background }}"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:settings.corner_radius",
+      "default": 0,
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "visible_if": "{{ block.settings.text != blank and block.settings.background }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.joyo_padding_mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_left_mobile",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_right_mobile",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_download_center.item",
+      "settings": {
+        "padding-block-end": 60,
+        "padding_bottom_mobile": 32
+      },
+      "blocks": {
+        "header": {
+          "type": "_product-list-content",
+          "name": "t:names.header",
+          "settings": {
+            "content_direction": "column",
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "flex-start",
+            "gap": 24,
+            "width": "fill",
+            "width_mobile": "fill",
+            "padding-block-end": 40,
+            "padding_bottom_mobile": 24
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h3>Downloads</h3>",
+                "width": "100%",
+                "max_width": "none",
+                "type_preset": "custom",
+                "font": "var(--font-body--family)",
+                "font_size": "2rem",
+                "line_height": "normal"
+              }
+            },
+            "divider": {
+              "type": "_divider",
+              "settings": {
+                "thickness": 3,
+                "width_percent": 5,
+                "divider_color": "#e7802c"
+              }
+            }
+          },
+          "block_order": [
+            "heading",
+            "divider"
+          ]
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<ul><li>Add product manual links here.</li></ul>",
+            "width": "100%",
+            "max_width": "none",
+            "type_preset": "paragraph"
+          }
+        }
+      },
+      "block_order": [
+        "header",
+        "text"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_product-list-content"
+    },
+    {
+      "type": "text"
+    }
+  ]
+}
+{% endschema %}

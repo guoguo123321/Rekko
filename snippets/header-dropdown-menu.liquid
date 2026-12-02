@@ -1,0 +1,30 @@
+{%- doc -%}
+  Renders second-level links with third-level flyout menus.
+  @param {object} parent_link - Top-level navigation link.
+  @param {string} menu_id - Menu identity.
+  @param {object} section - Header section.
+  @param {object} block - Header menu block.
+{%- enddoc -%}
+<ul class="header-dropdown list-unstyled">
+  {% for child in parent_link.links %}
+    <li class="header-dropdown__item" on:pointerenter="/openFlyout" on:pointerleave="/closeFlyout" on:focus="/openFlyout" on:blur="/closeFlyout">
+      <div class="header-dropdown__row">
+        <a class="header-dropdown__link" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+        {% if child.links != blank %}
+          {% assign flyout_id = section.id | append: '-' | append: block.id | append: '-' | append: menu_id | append: '-flyout-' | append: forloop.index %}
+          <button type="button" class="header-dropdown__toggle button-unstyled" aria-expanded="false" aria-controls="{{ flyout_id }}" on:click="/toggleFlyout">
+            <span class="visually-hidden">{{ 'accessibility.show_submenu' | t: title: child.title }}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><polyline points="6 3 11 8 6 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        {% endif %}
+      </div>
+      {% if child.links != blank %}
+        <ul id="{{ flyout_id }}" class="header-dropdown__flyout list-unstyled" hidden>
+          {% for grandchild in child.links %}
+            <li><a class="header-dropdown__link" href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

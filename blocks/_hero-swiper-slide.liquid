@@ -1,0 +1,209 @@
+{% doc %}
+  Hero slide with a media cover, a content container and editable Heading/Text/Button children.
+  @example Position fields accept declarations (top: 10%;) or CSS rules using [slide] as this Slide's selector.
+{% enddoc %}
+{% liquid
+  assign image = block.settings.image
+  assign video = block.settings.video
+  assign is_video = false
+  if block.settings.media_type == 'video' and video != blank
+    assign is_video = true
+    assign image = image | default: video.preview_image
+  endif
+  assign mobile_image = block.settings.image_mobile
+  assign mobile_video = block.settings.video_mobile
+  assign has_mobile_media = false
+  if block.settings.media_type_mobile == 'video' and mobile_video != blank
+    assign has_mobile_media = true
+    assign mobile_image = mobile_image | default: mobile_video.preview_image
+  elsif block.settings.media_type_mobile == 'image' and mobile_image != blank
+    assign has_mobile_media = true
+  endif
+  assign loading = 'lazy'
+  if section.index == 1
+    assign loading = 'eager'
+  endif
+  assign video_id = 'HeroVideo-' | append: section.id | append: '-' | append: block.id
+  assign slide_id = 'HeroSlide-' | append: section.id | append: '-' | append: block.id
+  assign slide_selector = '#' | append: slide_id
+  assign block_index = section.blocks | find_index: 'id', block.id
+  assign slide_number = block_index | plus: 1
+  assign pc_position = block.settings.heading_html | remove: '<style>' | remove: '</style>' | strip
+  assign mobile_position = block.settings.description_html | remove: '<style>' | remove: '</style>' | strip
+%}
+{% if pc_position != blank or mobile_position != blank %}
+  {% style %}
+    /* Hero swiper Slide position */
+    {% if pc_position != blank %}
+      @media screen and (min-width: 750px) {
+        {% if pc_position contains '{' %}{{ pc_position | replace: '[slide]', slide_selector }}{% else %}{{ slide_selector }} .hero-swiper__content { {{ pc_position }} }{% endif %}
+      }
+    {% endif %}
+    {% if mobile_position != blank %}
+      @media screen and (max-width: 749px) {
+        {% if mobile_position contains '{' %}{{ mobile_position | replace: '[slide]', slide_selector }}{% else %}{{ slide_selector }} .hero-swiper__content { {{ mobile_position }} }{% endif %}
+      }
+    {% endif %}
+    /* end Hero swiper Slide position */
+  {% endstyle %}
+{% endif %}
+<div id="{{ slide_id }}" class="swiper-slide hero-swiper__slide{% if section.settings.image_ratio == 'auto' %} hero-swiper__slide--auto{% endif %}" style="--hero-swiper-media-ratio: {{ image.aspect_ratio | default: 2.5 }}; --hero-swiper-mobile-media-ratio: {{ mobile_image.aspect_ratio | default: image.aspect_ratio | default: 2.5 }}; --hero-swiper-content-width: {{ block.settings.content_width | escape }};" data-video-label="{{ block.settings.video_label | escape }}" data-block-id="{{ block.id }}" data-thumbnail-label="{{ 'joyo_hero_swiper.slide' | t: number: slide_number, title: image.alt | escape }}" {{ block.shopify_attributes }}>
+  <div class="hero-swiper__media{% if has_mobile_media %} hero-swiper__media--desktop{% endif %}" data-hero-media="desktop">
+  {% if image != blank %}
+    {{ image | image_url: width: 2800 | image_tag: widths: '375, 750, 1100, 1500, 2000, 2400, 2800', sizes: '100vw', loading: loading, class: 'hero-swiper__cover', alt: image.alt }}
+    <template data-thumbnail>{{ image | image_url: width: 240 | image_tag: widths: '120, 180, 240', sizes: '120px', loading: 'lazy', alt: '' }}</template>
+  {% else %}
+    {{ 'lifestyle-1' | placeholder_svg_tag: 'hero-swiper__cover' }}
+  {% endif %}
+  {% if is_video %}
+    {{ video | video_tag: id: video_id, class: 'hero-swiper__video', image_size: '2400x', autoplay: false, loop: false, controls: true, preload: 'none' }}
+  {% endif %}
+  </div>
+  {% if has_mobile_media %}
+    <div class="hero-swiper__media hero-swiper__media--mobile" data-hero-media="mobile">
+      {% if mobile_image != blank %}
+        {{ mobile_image | image_url: width: 1500 | image_tag: widths: '375, 550, 750, 1100, 1500', sizes: '100vw', loading: loading, class: 'hero-swiper__cover', alt: mobile_image.alt }}
+        <template data-thumbnail>{{ mobile_image | image_url: width: 240 | image_tag: widths: '120, 180, 240', sizes: '120px', loading: 'lazy', alt: '' }}</template>
+      {% endif %}
+      {% if block.settings.media_type_mobile == 'video' %}
+        {% assign mobile_video_id = video_id | append: '-mobile' %}
+        {{ mobile_video | video_tag: id: mobile_video_id, class: 'hero-swiper__video', image_size: '1500x', autoplay: false, loop: false, controls: true, preload: 'none' }}
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="hero-swiper__container">
+    <div class="hero-swiper__content">{% content_for 'blocks' %}</div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:joyo_hero_swiper.slide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "t:joyo_hero_swiper.media_type",
+      "default": "image",
+      "options": [
+        {
+          "value": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "value": "video",
+          "label": "t:joyo_hero_swiper.video"
+        }
+      ]
+    },
+    {"type":"image_picker","id":"image","label":"t:joyo_hero_swiper.cover"},
+    {"type":"video","id":"video","label":"t:joyo_hero_swiper.video","visible_if":"{{ block.settings.media_type == 'video' }}"},
+    {"type":"header","content":"t:joyo_hero_swiper.mobile_media"},
+    {"type":"select","id":"media_type_mobile","label":"t:joyo_hero_swiper.media_type","default":"image","info":"t:joyo_hero_swiper.mobile_media_info",
+      "options": [
+        {"value":"image","label":"t:settings.image"},
+        {"value":"video","label":"t:joyo_hero_swiper.video"}
+      ]
+    },
+    {"type":"image_picker","id":"image_mobile","label":"t:joyo_hero_swiper.cover"},
+    {"type":"video","id":"video_mobile","label":"t:joyo_hero_swiper.video","visible_if":"{{ block.settings.media_type_mobile == 'video' }}"},
+    {"type":"text","id":"content_width","label":"t:joyo_image_swiper.content_width","default":"1600px"},
+    {"type":"html","id":"heading_html","label":"t:joyo_hero_swiper.html_1","info":"t:joyo_hero_swiper.html_info"},
+    {"type":"html","id":"description_html","label":"t:joyo_hero_swiper.html_2","info":"t:joyo_hero_swiper.html_info"},
+    {"type":"text","id":"video_label","label":"t:settings.joyo_video_control_label","default":"Watch Video","visible_if":"{{ block.settings.media_type == 'video' or block.settings.media_type_mobile == 'video' }}"}
+  ],
+  "blocks": [
+    {"type":"_heading"},
+    {"type":"text"},
+    {"type":"button"}
+  ],
+  "presets": [
+    {
+      "name": "t:joyo_hero_swiper.slide",
+      "blocks": {
+        "heading": {
+          "type": "_heading",
+          "name": "t:names.heading",
+          "settings": {
+            "type_preset": "custom",
+            "font_size": "custom",
+            "line_height": "custom",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "#ffffff",
+            "max_width": "none",
+            "alignment": "left",
+            "text": "<h3 style=\"font-weight:700\">Acoustic Amps</h3>",
+            "font": "var(--font-heading--family)",
+            "font_size_custom": "var(--font-36)",
+            "line_height_custom": "0.8888889",
+            "padding-block-end": 18,
+            "padding_bottom_mobile": 18
+          },
+          "blocks": {}
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "type_preset": "custom",
+            "font_size": "custom",
+            "line_height": "custom",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "#ffffff",
+            "max_width": "none",
+            "alignment": "left",
+            "text": "<p style=\"font-weight:500\">Multifunctional Live Streaming<br>Amps/Acoustic Amps/Practice Amps</p>",
+            "font": "var(--font-body--family)",
+            "font_size_custom": "var(--font-18)",
+            "line_height_custom": "1.4444444",
+            "width": "fit-content"
+          },
+          "blocks": {}
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop now",
+            "link": "shopify://collections/all",
+            "open_in_new_tab": false,
+            "style_class": "button-custom",
+            "custom_button_background": "#ff5b02",
+            "custom_button_text": "#ffffff",
+            "custom_button_border": "#ff5b02",
+            "link_text_color": "",
+            "type_preset": "custom",
+            "font_size": "custom",
+            "font_size_custom": "clamp(14px,1.1764705vw,16px)",
+            "line_height": "custom",
+            "line_height_custom": "1.5",
+            "width": "fit-content",
+            "custom_width": 100,
+            "width_mobile": "fit-content",
+            "custom_width_mobile": 100,
+            "enable_custom_padding": true,
+            "padding-block-start": 18,
+            "padding-block-end": 18,
+            "padding-inline-start": 46,
+            "padding-inline-end": 46,
+            "padding_top_mobile": 10,
+            "padding_bottom_mobile": 10,
+            "padding_left_mobile": 24,
+            "padding_right_mobile": 24
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "button"
+      ]
+    }
+  ]
+}
+{% endschema %}
