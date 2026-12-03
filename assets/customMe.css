@@ -119,6 +119,7 @@
 }
 /* end Cart drawer recommendations */
 :root{
+  --1:1;
   --border-radius-32:clamp(16px,2.352941176470588vw,32px);
   --border-radius-24:clamp(16px,1.764705882352941vw,24px);
   --border-radius-16:clamp(8px,1.176470vw,16px);
