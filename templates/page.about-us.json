@@ -7,7 +7,7 @@
  * made to this file may be overwritten.
  * ------------------------------------------------------------
  */
-{
+ {
   "sections": {
     "video_joyo": {
       "type": "video",
@@ -270,12 +270,14 @@
           ]
         }
       },
+      "disabled": true,
       "name": "Video",
       "settings": {
         "layout": "full",
         "custom_width": "1600px",
         "background_color": "",
         "poster": "shopify://shop_images/about-banner.jpg",
+        "image_alt": "",
         "corner_radius": "0",
         "show_control": true,
         "toggle_overlay": false,
@@ -554,12 +556,14 @@
           ]
         }
       },
+      "disabled": true,
       "name": "Video",
       "settings": {
         "layout": "container",
         "custom_width": "1600px",
         "background_color": "",
         "poster": "shopify://shop_images/stay-in-play.jpg",
+        "image_alt": "",
         "corner_radius": "var(--border-radius-12)",
         "show_control": true,
         "toggle_overlay": false,
@@ -737,6 +741,7 @@
           "settings": {
             "media_type": "image",
             "image": "shopify://shop_images/Expect.jpg",
+            "image_alt": "",
             "svg_html": "",
             "link": "",
             "border_radius_custom": "var(--border-radius-12)",
@@ -768,6 +773,7 @@
         "group_C9rPMr",
         "image_miMXk8"
       ],
+      "disabled": true,
       "name": "t:names.image_with_text",
       "settings": {
         "content_direction": "row",
@@ -809,6 +815,7 @@
           "settings": {
             "media_type": "image",
             "image": "shopify://shop_images/Expect.jpg",
+            "image_alt": "",
             "svg_html": "",
             "link": "",
             "border_radius_custom": "var(--border-radius-12)",
@@ -994,6 +1001,7 @@
         "image_jNhnyq",
         "group_a64dTx"
       ],
+      "disabled": true,
       "name": "t:names.image_with_text",
       "settings": {
         "content_direction": "row",
@@ -1184,6 +1192,7 @@
         "text_xMXRdd",
         "button_DnrrbE"
       ],
+      "disabled": true,
       "name": "t:names.rich_text_section",
       "settings": {
         "content_direction": "column",
@@ -1238,6 +1247,7 @@
               "settings": {
                 "media_type": "image",
                 "image": "shopify://shop_images/Sales_Support.png",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(45px,6.5441vw,89px)",
                 "alignment": "center",
@@ -1348,6 +1358,7 @@
               "settings": {
                 "media_type": "image",
                 "image": "shopify://shop_images/Business.png",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(45px,6.5441vw,89px)",
                 "alignment": "center",
@@ -1458,6 +1469,7 @@
               "settings": {
                 "media_type": "image",
                 "image": "shopify://shop_images/Email.png",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(45px,6.5441vw,89px)",
                 "alignment": "center",
@@ -1635,6 +1647,7 @@
         "shipping_slice_HWQcNY",
         "shipping_slice_qPmd4J"
       ],
+      "disabled": true,
       "settings": {
         "layout": "custom",
         "custom_width": "972px",

@@ -19,6 +19,7 @@
             "image_1": "shopify://shop_images/Banner.jpg",
             "media_type_1_mobile": "image",
             "image_1_mobile": "shopify://shop_images/Banner-Mb.jpg",
+            "image_alt": "",
             "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
@@ -589,6 +590,7 @@
             "image_1": "shopify://shop_images/Banner.jpg",
             "media_type_1_mobile": "image",
             "image_1_mobile": "shopify://shop_images/Banner-Mb.jpg",
+            "image_alt": "",
             "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
@@ -792,6 +794,7 @@
             "image_1": "shopify://shop_images/Banner.jpg",
             "media_type_1_mobile": "image",
             "image_1_mobile": "shopify://shop_images/Banner-Mb.jpg",
+            "image_alt": "",
             "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
@@ -995,6 +998,7 @@
             "image_1": "shopify://shop_images/Banner.jpg",
             "media_type_1_mobile": "image",
             "image_1_mobile": "shopify://shop_images/Banner-Mb.jpg",
+            "image_alt": "",
             "content_direction": "column",
             "vertical_on_mobile": true,
             "horizontal_alignment": "flex-start",
@@ -1508,6 +1512,7 @@
         "custom_width": "1600px",
         "background_color": "",
         "poster": "shopify://shop_images/Tracking.jpg",
+        "image_alt": "",
         "corner_radius": "",
         "show_control": true,
         "toggle_overlay": false,
@@ -1530,7 +1535,8 @@
           "type": "_video-swiper-slide",
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/play-1.jpg"
+            "image": "shopify://shop_images/play-1.jpg",
+            "image_alt": ""
           },
           "blocks": {}
         },
@@ -1538,7 +1544,8 @@
           "type": "_video-swiper-slide",
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/play-1.jpg"
+            "image": "shopify://shop_images/play-1.jpg",
+            "image_alt": ""
           },
           "blocks": {}
         },
@@ -1648,7 +1655,8 @@
           "type": "_video-swiper-slide",
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/play-2.jpg"
+            "image": "shopify://shop_images/play-2.jpg",
+            "image_alt": ""
           },
           "blocks": {}
         },
@@ -1656,7 +1664,8 @@
           "type": "_video-swiper-slide",
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/play-2.jpg"
+            "image": "shopify://shop_images/play-2.jpg",
+            "image_alt": ""
           },
           "blocks": {}
         },
@@ -1766,8 +1775,8 @@
           "type": "_video-list-item",
           "settings": {
             "media_type": "video",
-            "cover": "shopify://shop_images/People1.jpg",
-            "video": "shopify://files/videos/LUMINOUS TEC Spool (45M).mp4",
+            "cover": "shopify://shop_images/02_basketball_951x900_50549d53-8f5b-4854-8aac-f8961da78a98.jpg",
+            "image_alt": "",
             "avatar": "shopify://shop_images/People1.jpg",
             "name": "Aldryn Estacio"
           },
@@ -1777,8 +1786,8 @@
           "type": "_video-list-item",
           "settings": {
             "media_type": "video",
-            "cover": "shopify://shop_images/People2.jpg",
-            "video": "shopify://files/videos/LUMINOUS TEC Spool (45M).mp4",
+            "cover": "shopify://shop_images/01_soccer_951x900_3a0a11e3-666a-4d50-b53f-aaa2ce35f878.jpg",
+            "image_alt": "",
             "avatar": "shopify://shop_images/People2.jpg",
             "name": "Aldryn Estacio"
           },
@@ -1786,9 +1795,11 @@
         },
         "video_3": {
           "type": "_video-list-item",
+          "disabled": true,
           "settings": {
             "media_type": "video",
             "cover": "shopify://shop_images/People3.jpg",
+            "image_alt": "",
             "video": "shopify://files/videos/LUMINOUS TEC Spool (45M).mp4",
             "avatar": "shopify://shop_images/People3.jpg",
             "name": "Aldryn Estacio"
@@ -1918,14 +1929,14 @@
         "layout": "container",
         "custom_width": "1600px",
         "background_color": "#f2f2f3",
-        "swiper_loop": true,
-        "show_navigation_pc": true,
+        "swiper_loop": false,
+        "show_navigation_pc": false,
         "show_navigation_mb": false,
         "show_pagination_pc": false,
         "show_pagination_mb": true,
-        "col_dk": "3",
+        "col_dk": "2",
         "col_dk_custom": "2.5",
-        "col_tb": "3",
+        "col_tb": "2",
         "col_tb_custom": "1.5",
         "col_mb": "custom",
         "col_mb_custom": "1.2",
@@ -4049,6 +4060,7 @@
               "type": "_shipping-image",
               "settings": {
                 "media_type": "image",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(40px,3.67647vw,50px)",
                 "alignment": "left",
@@ -4195,6 +4207,7 @@
               "type": "_shipping-image",
               "settings": {
                 "media_type": "image",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(40px,4.92647vw,67px)",
                 "alignment": "left",
@@ -4341,6 +4354,7 @@
               "type": "_shipping-image",
               "settings": {
                 "media_type": "image",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(40px,3.014705vw,41px)",
                 "alignment": "left",
@@ -4487,6 +4501,7 @@
               "type": "_shipping-image",
               "settings": {
                 "media_type": "image",
+                "image_alt": "",
                 "svg_html": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 31a27 27 0 0 1 54 0c-7-7-14-7-20 0-5-7-10-7-15 0-6-7-13-7-19 0Z\"></path><path d=\"M32 31v22c0 8 10 8 10 0\" stroke=\"#ff6b2b\"></path><path d=\"M32 4V1\"></path></svg>",
                 "width": "clamp(40px,3.97058vw,54px)",
                 "alignment": "left",

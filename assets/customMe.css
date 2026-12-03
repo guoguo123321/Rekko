@@ -119,8 +119,6 @@
 }
 /* end Cart drawer recommendations */
 :root{
-  --1:1;
-  --1:2;
   --border-radius-32:clamp(16px,2.352941176470588vw,32px);
   --border-radius-24:clamp(16px,1.764705882352941vw,24px);
   --border-radius-16:clamp(8px,1.176470vw,16px);
@@ -744,7 +742,10 @@ html.joyo-page-transition::after { content: none; transition: none; animation: n
 /* end Image swiper outside content width */
 .image-swiper__track { align-items: stretch; }
 .image-swiper__viewport .image-swiper__slide { width: calc((100% - (var(--image-swiper-columns) - 1) * var(--image-swiper-gap)) / var(--image-swiper-columns)); height: auto; min-width: 0; }
-.image-swiper__card { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: var(--border-radius-32); aspect-ratio: var(--image-swiper-ratio, 1.25); background: #e8e8e8; color: #ffffff; }
+.image-swiper__card { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: var(--border-radius-32); 
+  /* aspect-ratio: var(--image-swiper-ratio, 1.25);  */
+  aspect-ratio: 634/600;
+  background: #e8e8e8; color: #ffffff; }
 .image-swiper__card:has(.image-swiper__title)::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.65)); pointer-events: none; }
 .image-swiper__image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: var(--image-swiper-original-ratio, 1.25); }
 /* Image swiper video: centered playback button without native controls. */
